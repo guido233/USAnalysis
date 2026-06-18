@@ -1,0 +1,121 @@
+from datetime import date, timedelta
+from typing import Protocol
+
+from app.models import IndexDefinition, PricePoint, TimeSpan, resolve_period
+
+
+class MarketDataProvider(Protocol):
+    def fetch_prices(
+        self,
+        index: IndexDefinition,
+        span: TimeSpan,
+    ) -> list[PricePoint]:
+        ...
+
+
+class ProviderError(RuntimeError):
+    pass
+
+
+class SampleDataProvider:
+    def __init__(self, as_of: date | None = None) -> None:
+        self._as_of = as_of
+
+    def fetch_prices(
+        self,
+        index: IndexDefinition,
+        span: TimeSpan,
+    ) -> list[PricePoint]:
+        point_count = _sample_point_count(span)
+        end_date = self._as_of or date.today()
+        start_date = end_date - timedelta(days=point_count - 1)
+        symbol_score = sum(ord(char) for char in index.symbol)
+        base = 1000.0 + float(symbol_score % 750)
+        slope = 0.0008 + float(symbol_score % 9) / 10000.0
+
+        return [
+            PricePoint(
+                date=start_date + timedelta(days=offset),
+                close=round(base * (1 + slope * offset), 4),
+            )
+            for offset in range(point_count)
+        ]
+
+
+class YFinanceProvider:
+    def __init__(self, fallback: MarketDataProvider | None = None) -> None:
+        self._fallback = fallback
+
+    def fetch_prices(
+        self,
+        index: IndexDefinition,
+        span: TimeSpan,
+    ) -> list[PricePoint]:
+        try:
+            import yfinance as yf
+        except ModuleNotFoundError as exc:
+            if self._fallback is not None:
+                return self._fallback.fetch_prices(index, span)
+            raise ProviderError("yfinance is not installed") from exc
+
+        try:
+            frame = yf.download(
+                index.symbol,
+                period=resolve_period(span),
+                interval="1d",
+                progress=False,
+                auto_adjust=False,
+                threads=False,
+            )
+        except Exception as exc:
+            if self._fallback is not None:
+                return self._fallback.fetch_prices(index, span)
+            raise ProviderError(f"Failed to fetch {index.symbol}") from exc
+
+        if frame.empty or "Close" not in frame:
+            if self._fallback is not None:
+                return self._fallback.fetch_prices(index, span)
+            return []
+
+        points: list[PricePoint] = []
+        for timestamp, close in frame["Close"].dropna().items():
+            close_value = float(close)
+            if close_value <= 0:
+                continue
+            points.append(
+                PricePoint(
+                    date=timestamp.date(),
+                    close=close_value,
+                )
+            )
+        return points
+
+
+def create_provider(name: str | None) -> MarketDataProvider:
+    normalized = (name or "yfinance").strip().lower()
+    if normalized == "sample":
+        return SampleDataProvider()
+    if normalized == "yfinance":
+        return YFinanceProvider(fallback=SampleDataProvider())
+    raise ValueError(f"Unsupported data provider: {name}")
+
+
+def _sample_point_count(span: TimeSpan) -> int:
+    if span == TimeSpan.ONE_MONTH:
+        return 31
+    if span == TimeSpan.THREE_MONTHS:
+        return 92
+    if span == TimeSpan.SIX_MONTHS:
+        return 183
+    if span == TimeSpan.YEAR_TO_DATE:
+        today = date.today()
+        return max((today - date(today.year, 1, 1)).days + 1, 1)
+    if span == TimeSpan.ONE_YEAR:
+        return 365
+    if span == TimeSpan.THREE_YEARS:
+        return 365 * 3
+    if span == TimeSpan.FIVE_YEARS:
+        return 365 * 5
+    if span == TimeSpan.MAX:
+        return 365 * 10
+    raise ValueError(f"Unsupported time span: {span}")
