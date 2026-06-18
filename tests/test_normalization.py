@@ -71,6 +71,9 @@ def test_normalize_series_sorts_by_date_and_preserves_non_overlapping_series() -
 def test_resolve_period_maps_supported_time_spans() -> None:
     assert resolve_period(TimeSpan.ONE_MONTH) == "1mo"
     assert resolve_period(TimeSpan.YEAR_TO_DATE) == "ytd"
+    assert resolve_period(TimeSpan.TEN_YEARS) == "10y"
+    assert resolve_period(TimeSpan.TWENTY_YEARS) == "max"
+    assert resolve_period(TimeSpan.THIRTY_YEARS) == "max"
     assert resolve_period(TimeSpan.MAX) == "max"
 
 
