@@ -24,6 +24,24 @@ def test_sample_provider_returns_deterministic_price_points() -> None:
     assert points[-1].date > points[0].date
 
 
+def test_sample_provider_generates_non_linear_trend_shape() -> None:
+    provider = SampleDataProvider(as_of=date(2024, 1, 31))
+    index = IndexDefinition(
+        id="sp500",
+        name="S&P 500",
+        country="United States",
+        symbol="^GSPC",
+    )
+
+    points = provider.fetch_prices(index, TimeSpan.ONE_MONTH)
+    deltas = [
+        round(points[index + 1].close - points[index].close, 4)
+        for index in range(len(points) - 1)
+    ]
+
+    assert len(set(deltas)) > 3
+
+
 def test_create_provider_can_select_sample_provider() -> None:
     provider = create_provider("sample")
 

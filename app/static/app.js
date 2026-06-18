@@ -144,7 +144,7 @@ function drawChart(series) {
   const yMax = Math.ceil((maxValue + 2) / 5) * 5;
   const width = 960;
   const height = 440;
-  const pad = { top: 24, right: 32, bottom: 42, left: 56 };
+  const pad = { top: 24, right: 32, bottom: 58, left: 56 };
   const innerWidth = width - pad.left - pad.right;
   const innerHeight = height - pad.top - pad.bottom;
   const svg = createSvg("svg", {
@@ -167,6 +167,31 @@ function drawChart(series) {
       y: y + 4,
       class: "axis-label",
     }, value.toFixed(0)));
+  });
+
+  svg.append(createSvg("line", {
+    x1: pad.left,
+    y1: pad.top + innerHeight,
+    x2: width - pad.right,
+    y2: pad.top + innerHeight,
+    class: "axis-line",
+  }));
+
+  getDateTicks(minDate, maxDate).forEach((timestamp) => {
+    const x = scaleX(timestamp, minDate, maxDate, pad.left, innerWidth);
+    svg.append(createSvg("line", {
+      x1: x,
+      y1: pad.top + innerHeight,
+      x2: x,
+      y2: pad.top + innerHeight + 6,
+      class: "axis-line",
+    }));
+    svg.append(createSvg("text", {
+      x,
+      y: pad.top + innerHeight + 24,
+      class: "axis-date-label",
+      "text-anchor": "middle",
+    }, formatAxisDate(timestamp)));
   });
 
   series.forEach((item, index) => {
@@ -225,6 +250,27 @@ function scaleX(value, minValue, maxValue, left, width) {
     return left + width / 2;
   }
   return left + ((value - minValue) / (maxValue - minValue)) * width;
+}
+
+function getDateTicks(minDate, maxDate) {
+  if (minDate === maxDate) {
+    return [minDate];
+  }
+
+  return [
+    minDate,
+    minDate + (maxDate - minDate) / 2,
+    maxDate,
+  ];
+}
+
+function formatAxisDate(timestamp) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(timestamp));
 }
 
 function createSvg(tag, attrs, text) {

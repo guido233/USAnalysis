@@ -1,3 +1,4 @@
+import math
 from datetime import date, timedelta
 from typing import Protocol
 
@@ -31,12 +32,22 @@ class SampleDataProvider:
         start_date = end_date - timedelta(days=point_count - 1)
         symbol_score = sum(ord(char) for char in index.symbol)
         base = 1000.0 + float(symbol_score % 750)
-        slope = 0.0008 + float(symbol_score % 9) / 10000.0
+        drift = 0.00028 + float(symbol_score % 7) / 50000.0
+        phase = float(symbol_score % 31)
 
         return [
             PricePoint(
                 date=start_date + timedelta(days=offset),
-                close=round(base * (1 + slope * offset), 4),
+                close=round(
+                    base
+                    * (
+                        1
+                        + drift * offset
+                        + 0.025 * math.sin((offset + phase) / 7.0)
+                        + 0.015 * math.sin((offset + phase) / 17.0)
+                    ),
+                    4,
+                ),
             )
             for offset in range(point_count)
         ]
