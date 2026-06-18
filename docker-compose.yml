@@ -1,0 +1,10 @@
+services:
+  usanalysis:
+    build: .
+    container_name: usanalysis
+    environment:
+      USANALYSIS_DATA_PROVIDER: yfinance
+      USANALYSIS_CACHE_TTL_SECONDS: "300"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
