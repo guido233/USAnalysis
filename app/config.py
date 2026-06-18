@@ -5,7 +5,7 @@ import yaml
 from app.models import IndexDefinition
 
 
-DEFAULT_INDEX_CONFIG = Path("config/indices.yml")
+DEFAULT_INDEX_CONFIG = Path(__file__).resolve().parent.parent / "config/indices.yml"
 
 
 def load_indices(path: Path = DEFAULT_INDEX_CONFIG) -> list[IndexDefinition]:

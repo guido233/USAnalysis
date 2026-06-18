@@ -106,7 +106,7 @@ def test_api_trends_returns_partial_series_when_provider_fails() -> None:
     assert response.status_code == 200
     payload = response.json()
     assert [series["id"] for series in payload["series"]] == ["sp500"]
-    assert payload["warnings"] == ["nikkei225: provider down"]
+    assert payload["warnings"] == ["nikkei225: data unavailable"]
 
 
 def test_root_serves_frontend() -> None:

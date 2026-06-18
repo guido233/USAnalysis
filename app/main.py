@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import logging
 from collections.abc import Sequence
 
 from fastapi import FastAPI, HTTPException, Query
@@ -14,6 +15,7 @@ from app.providers import MarketDataProvider, create_provider
 
 
 STATIC_DIR = Path(__file__).with_name("static")
+LOGGER = logging.getLogger(__name__)
 
 
 def create_app(
@@ -57,7 +59,12 @@ def create_app(
                 try:
                     points = market_data.fetch_prices(index, span)
                 except Exception as exc:
-                    warnings.append(f"{index.id}: {exc}")
+                    LOGGER.warning(
+                        "Failed to fetch market data for %s",
+                        index.id,
+                        exc_info=True,
+                    )
+                    warnings.append(f"{index.id}: data unavailable")
                     points = []
                     fetch_failed = True
                 if not fetch_failed:
