@@ -3,7 +3,7 @@ from datetime import date
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.models import IndexDefinition
+from app.models import IndexDefinition, PricePoint, TimeSpan
 from app.providers import SampleDataProvider
 
 
@@ -80,8 +80,51 @@ def test_api_trends_rejects_unsupported_time_span() -> None:
     assert response.status_code == 422
 
 
+def test_api_trends_returns_partial_series_when_provider_fails() -> None:
+    indices = [
+        IndexDefinition(
+            id="sp500",
+            name="S&P 500",
+            country="United States",
+            symbol="^GSPC",
+        ),
+        IndexDefinition(
+            id="nikkei225",
+            name="Nikkei 225",
+            country="Japan",
+            symbol="^N225",
+        ),
+    ]
+    app = create_app(
+        indices=indices,
+        provider=PartiallyFailingProvider(),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get("/api/trends?ids=sp500,nikkei225&span=1M")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert [series["id"] for series in payload["series"]] == ["sp500"]
+    assert payload["warnings"] == ["nikkei225: provider down"]
+
+
 def test_root_serves_frontend() -> None:
     response = _client().get("/")
 
     assert response.status_code == 200
     assert "Global Index Trends" in response.text
+
+
+class PartiallyFailingProvider:
+    def fetch_prices(
+        self,
+        index: IndexDefinition,
+        span: TimeSpan,
+    ) -> list[PricePoint]:
+        if index.id == "nikkei225":
+            raise RuntimeError("provider down")
+        return [
+            PricePoint(date=date(2024, 1, 1), close=100.0),
+            PricePoint(date=date(2024, 1, 2), close=110.0),
+        ]
