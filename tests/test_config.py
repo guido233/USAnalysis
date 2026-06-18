@@ -46,3 +46,14 @@ indices:
 
     with pytest.raises(ValueError, match="Duplicate index id"):
         load_indices(config_path)
+
+
+def test_load_indices_default_path_is_not_cwd_dependent(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    indices = load_indices()
+
+    assert indices[0].id == "sp500"

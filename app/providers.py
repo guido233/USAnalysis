@@ -66,19 +66,21 @@ class YFinanceProvider:
                 progress=False,
                 auto_adjust=False,
                 threads=False,
+                multi_level_index=False,
             )
+            close_series = _extract_close_series(frame, index.symbol)
         except Exception as exc:
             if self._fallback is not None:
                 return self._fallback.fetch_prices(index, span)
             raise ProviderError(f"Failed to fetch {index.symbol}") from exc
 
-        if frame.empty or "Close" not in frame:
+        if frame.empty or close_series is None:
             if self._fallback is not None:
                 return self._fallback.fetch_prices(index, span)
             return []
 
         points: list[PricePoint] = []
-        for timestamp, close in frame["Close"].dropna().items():
+        for timestamp, close in close_series.dropna().items():
             close_value = float(close)
             if close_value <= 0:
                 continue
@@ -119,3 +121,15 @@ def _sample_point_count(span: TimeSpan) -> int:
     if span == TimeSpan.MAX:
         return 365 * 10
     raise ValueError(f"Unsupported time span: {span}")
+
+
+def _extract_close_series(frame, symbol: str):
+    if "Close" not in frame:
+        return None
+
+    close = frame["Close"]
+    if hasattr(close, "columns"):
+        if symbol in close.columns:
+            return close[symbol]
+        return close.iloc[:, 0]
+    return close

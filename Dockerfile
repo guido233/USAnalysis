@@ -9,7 +9,7 @@ COPY pyproject.toml README.md ./
 COPY app ./app
 COPY config ./config
 
-RUN pip install --no-cache-dir ".[dev]"
+RUN pip install --no-cache-dir "."
 
 EXPOSE 8000
 
