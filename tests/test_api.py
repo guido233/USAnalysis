@@ -78,3 +78,10 @@ def test_api_trends_rejects_unsupported_time_span() -> None:
     response = _client().get("/api/trends?ids=sp500&span=BAD")
 
     assert response.status_code == 422
+
+
+def test_root_serves_frontend() -> None:
+    response = _client().get("/")
+
+    assert response.status_code == 200
+    assert "Global Index Trends" in response.text
