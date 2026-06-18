@@ -1,0 +1,45 @@
+indices:
+  - id: sp500
+    name: S&P 500
+    country: United States
+    symbol: "^GSPC"
+  - id: nasdaq100
+    name: Nasdaq 100
+    country: United States
+    symbol: "^NDX"
+  - id: dowjones
+    name: Dow Jones Industrial Average
+    country: United States
+    symbol: "^DJI"
+  - id: ftse100
+    name: FTSE 100
+    country: United Kingdom
+    symbol: "^FTSE"
+  - id: dax
+    name: DAX
+    country: Germany
+    symbol: "^GDAXI"
+  - id: cac40
+    name: CAC 40
+    country: France
+    symbol: "^FCHI"
+  - id: nikkei225
+    name: Nikkei 225
+    country: Japan
+    symbol: "^N225"
+  - id: hsi
+    name: Hang Seng Index
+    country: Hong Kong
+    symbol: "^HSI"
+  - id: shanghai
+    name: Shanghai Composite
+    country: China Mainland
+    symbol: "000001.SS"
+  - id: shenzhen
+    name: Shenzhen Component
+    country: China Mainland
+    symbol: "399001.SZ"
+  - id: nifty50
+    name: Nifty 50
+    country: India
+    symbol: "^NSEI"
