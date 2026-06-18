@@ -101,7 +101,7 @@ class YFinanceProvider:
                     close=close_value,
                 )
             )
-        return points
+        return _filter_points_for_span(points, span)
 
 
 def create_provider(name: str | None) -> MarketDataProvider:
@@ -129,8 +129,14 @@ def _sample_point_count(span: TimeSpan) -> int:
         return 365 * 3
     if span == TimeSpan.FIVE_YEARS:
         return 365 * 5
-    if span == TimeSpan.MAX:
+    if span == TimeSpan.TEN_YEARS:
         return 365 * 10
+    if span == TimeSpan.TWENTY_YEARS:
+        return 365 * 20
+    if span == TimeSpan.THIRTY_YEARS:
+        return 365 * 30
+    if span == TimeSpan.MAX:
+        return 365 * 50
     raise ValueError(f"Unsupported time span: {span}")
 
 
@@ -144,3 +150,20 @@ def _extract_close_series(frame, symbol: str):
             return close[symbol]
         return close.iloc[:, 0]
     return close
+
+
+def _filter_points_for_span(
+    points: list[PricePoint],
+    span: TimeSpan,
+) -> list[PricePoint]:
+    years_by_span = {
+        TimeSpan.TWENTY_YEARS: 20,
+        TimeSpan.THIRTY_YEARS: 30,
+    }
+    years = years_by_span.get(span)
+    if years is None or not points:
+        return points
+
+    end_date = max(point.date for point in points)
+    start_date = end_date - timedelta(days=years * 365)
+    return [point for point in points if point.date >= start_date]

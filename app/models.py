@@ -33,6 +33,9 @@ class TimeSpan(str, Enum):
     ONE_YEAR = "1Y"
     THREE_YEARS = "3Y"
     FIVE_YEARS = "5Y"
+    TEN_YEARS = "10Y"
+    TWENTY_YEARS = "20Y"
+    THIRTY_YEARS = "30Y"
     MAX = "MAX"
 
 
@@ -44,6 +47,9 @@ _PERIOD_BY_SPAN = {
     TimeSpan.ONE_YEAR: "1y",
     TimeSpan.THREE_YEARS: "3y",
     TimeSpan.FIVE_YEARS: "5y",
+    TimeSpan.TEN_YEARS: "10y",
+    TimeSpan.TWENTY_YEARS: "max",
+    TimeSpan.THIRTY_YEARS: "max",
     TimeSpan.MAX: "max",
 }
 

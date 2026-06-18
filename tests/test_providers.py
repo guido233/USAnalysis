@@ -42,6 +42,20 @@ def test_sample_provider_generates_non_linear_trend_shape() -> None:
     assert len(set(deltas)) > 3
 
 
+def test_sample_provider_max_span_contains_decades_of_points() -> None:
+    provider = SampleDataProvider(as_of=date(2024, 1, 31))
+    index = IndexDefinition(
+        id="sp500",
+        name="S&P 500",
+        country="United States",
+        symbol="^GSPC",
+    )
+
+    points = provider.fetch_prices(index, TimeSpan.MAX)
+
+    assert len(points) >= 365 * 40
+
+
 def test_create_provider_can_select_sample_provider() -> None:
     provider = create_provider("sample")
 
