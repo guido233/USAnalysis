@@ -1,5 +1,7 @@
+from datetime import date
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -8,6 +10,19 @@ class IndexDefinition:
     name: str
     country: str
     symbol: str
+
+
+@dataclass(frozen=True)
+class PricePoint:
+    date: date
+    close: float
+
+
+@dataclass(frozen=True)
+class NormalizedPoint:
+    date: date
+    close: float
+    normalized: float
 
 
 class TimeSpan(str, Enum):
@@ -19,3 +34,24 @@ class TimeSpan(str, Enum):
     THREE_YEARS = "3Y"
     FIVE_YEARS = "5Y"
     MAX = "MAX"
+
+
+_PERIOD_BY_SPAN = {
+    TimeSpan.ONE_MONTH: "1mo",
+    TimeSpan.THREE_MONTHS: "3mo",
+    TimeSpan.SIX_MONTHS: "6mo",
+    TimeSpan.YEAR_TO_DATE: "ytd",
+    TimeSpan.ONE_YEAR: "1y",
+    TimeSpan.THREE_YEARS: "3y",
+    TimeSpan.FIVE_YEARS: "5y",
+    TimeSpan.MAX: "max",
+}
+
+
+def resolve_period(span: TimeSpan | str | Any) -> str:
+    try:
+        parsed = span if isinstance(span, TimeSpan) else TimeSpan(str(span))
+    except ValueError as exc:
+        raise ValueError(f"Unsupported time span: {span}") from exc
+
+    return _PERIOD_BY_SPAN[parsed]
