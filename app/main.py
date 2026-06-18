@@ -52,16 +52,19 @@ def create_app(
         for index in selected_indices:
             cache_key = f"{index.id}:{span.value}"
             points = cache.get(cache_key)
+            fetch_failed = False
             if points is None:
                 try:
                     points = market_data.fetch_prices(index, span)
                 except Exception as exc:
                     warnings.append(f"{index.id}: {exc}")
                     points = []
-                cache.set(cache_key, points)
+                    fetch_failed = True
+                if not fetch_failed:
+                    cache.set(cache_key, points)
             if points:
                 series_by_id[index.id] = points
-            else:
+            elif not fetch_failed:
                 warnings.append(f"{index.id}: no data available")
 
         normalized = normalize_series(series_by_id)

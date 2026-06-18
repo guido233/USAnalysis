@@ -135,8 +135,11 @@ function drawChart(series) {
 
   const allPoints = series.flatMap((item) => item.points);
   const values = allPoints.map((point) => point.normalized);
+  const dates = allPoints.map((point) => new Date(`${point.date}T00:00:00Z`).getTime());
   const minValue = Math.min(...values);
   const maxValue = Math.max(...values);
+  const minDate = Math.min(...dates);
+  const maxDate = Math.max(...dates);
   const yMin = Math.floor((minValue - 2) / 5) * 5;
   const yMax = Math.ceil((maxValue + 2) / 5) * 5;
   const width = 960;
@@ -170,8 +173,9 @@ function drawChart(series) {
     if (item.points.length === 0) {
       return;
     }
-    const points = item.points.map((point, pointIndex) => {
-      const x = pad.left + (pointIndex / Math.max(item.points.length - 1, 1)) * innerWidth;
+    const points = item.points.map((point) => {
+      const timestamp = new Date(`${point.date}T00:00:00Z`).getTime();
+      const x = scaleX(timestamp, minDate, maxDate, pad.left, innerWidth);
       const y = scaleY(point.normalized, yMin, yMax, pad.top, innerHeight);
       return `${x.toFixed(2)},${y.toFixed(2)}`;
     }).join(" ");
@@ -214,6 +218,13 @@ function scaleY(value, minValue, maxValue, top, height) {
     return top + height / 2;
   }
   return top + (1 - (value - minValue) / (maxValue - minValue)) * height;
+}
+
+function scaleX(value, minValue, maxValue, left, width) {
+  if (maxValue === minValue) {
+    return left + width / 2;
+  }
+  return left + ((value - minValue) / (maxValue - minValue)) * width;
 }
 
 function createSvg(tag, attrs, text) {

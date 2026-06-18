@@ -7,7 +7,10 @@ def normalize_series(
     normalized: dict[str, list[NormalizedPoint]] = {}
 
     for index_id, points in series_by_id.items():
-        valid_points = [point for point in points if point.close > 0]
+        valid_points = sorted(
+            (point for point in points if point.close > 0),
+            key=lambda point: point.date,
+        )
         if not valid_points:
             normalized[index_id] = []
             continue

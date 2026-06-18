@@ -43,6 +43,31 @@ def test_normalize_series_skips_invalid_close_values() -> None:
     ]
 
 
+def test_normalize_series_sorts_by_date_and_preserves_non_overlapping_series() -> None:
+    series = {
+        "sp500": [
+            PricePoint(date=date(2024, 1, 5), close=110.0),
+            PricePoint(date=date(2024, 1, 1), close=100.0),
+        ],
+        "nikkei225": [
+            PricePoint(date=date(2024, 2, 1), close=200.0),
+            PricePoint(date=date(2024, 2, 2), close=220.0),
+        ],
+    }
+
+    result = normalize_series(series)
+
+    assert [point.date for point in result["sp500"]] == [
+        date(2024, 1, 1),
+        date(2024, 1, 5),
+    ]
+    assert result["sp500"][1].normalized == 110.0
+    assert [point.date for point in result["nikkei225"]] == [
+        date(2024, 2, 1),
+        date(2024, 2, 2),
+    ]
+
+
 def test_resolve_period_maps_supported_time_spans() -> None:
     assert resolve_period(TimeSpan.ONE_MONTH) == "1mo"
     assert resolve_period(TimeSpan.YEAR_TO_DATE) == "ytd"
