@@ -1,13 +1,19 @@
 import os
+from pathlib import Path
 from collections.abc import Sequence
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.cache import TTLCache
 from app.config import load_indices
 from app.models import IndexDefinition, NormalizedPoint, PricePoint, TimeSpan
 from app.normalization import normalize_series
 from app.providers import MarketDataProvider, create_provider
+
+
+STATIC_DIR = Path(__file__).with_name("static")
 
 
 def create_app(
@@ -23,6 +29,11 @@ def create_app(
     )
     cache: TTLCache[list[PricePoint]] = TTLCache(ttl_seconds=ttl_seconds)
     app = FastAPI(title="USAnalysis")
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/")
+    def get_frontend() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/api/indices")
     def get_indices() -> dict[str, list[dict[str, str]]]:

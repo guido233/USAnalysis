@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Global Index Trends</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Global Index Trends</h1>
+          <p id="status" class="status">Loading market universe...</p>
+        </div>
+        <button id="refresh" class="primary" type="button">Refresh</button>
+      </header>
+
+      <section class="controls" aria-label="Chart controls">
+        <div>
+          <h2>Indices</h2>
+          <div id="indices" class="index-grid"></div>
+        </div>
+        <div>
+          <h2>Range</h2>
+          <div id="ranges" class="range-grid"></div>
+        </div>
+      </section>
+
+      <section class="chart-panel" aria-label="Normalized trend chart">
+        <div class="chart-header">
+          <div>
+            <h2>Normalized Performance</h2>
+            <p id="chart-caption" class="caption">Base = 100 at first valid close</p>
+          </div>
+          <div id="legend" class="legend"></div>
+        </div>
+        <div id="chart" class="chart"></div>
+        <div id="warnings" class="warnings" aria-live="polite"></div>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
