@@ -38,6 +38,46 @@
         <div id="chart" class="chart"></div>
         <div id="warnings" class="warnings" aria-live="polite"></div>
       </section>
+
+      <section class="simulation-panel" aria-label="Hold return simulation">
+        <div class="simulation-header">
+          <div>
+            <h2>Hold Return Simulation</h2>
+            <p id="simulation-status" class="caption">Select parameters and run the strategy sample</p>
+          </div>
+          <div class="simulation-controls">
+            <label>
+              <span>Index</span>
+              <select id="simulation-index"></select>
+            </label>
+            <label>
+              <span>Years</span>
+              <input id="simulation-years" type="number" min="1" max="30" value="1">
+            </label>
+            <label>
+              <span>Samples</span>
+              <input id="simulation-samples" type="number" min="1" max="5000" value="500">
+            </label>
+            <button id="run-simulation" class="primary" type="button">Run</button>
+          </div>
+        </div>
+        <div id="simulation-summary" class="metric-grid"></div>
+        <div id="simulation-histogram" class="simulation-chart"></div>
+        <div class="sample-table-wrap">
+          <table class="sample-table">
+            <thead>
+              <tr>
+                <th>Buy</th>
+                <th>Sell</th>
+                <th>Buy Close</th>
+                <th>Sell Close</th>
+                <th>Return</th>
+              </tr>
+            </thead>
+            <tbody id="simulation-sample-table"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
     <script src="/static/app.js"></script>
   </body>
