@@ -109,6 +109,90 @@ def test_api_trends_returns_partial_series_when_provider_fails() -> None:
     assert payload["warnings"] == ["nikkei225: data unavailable"]
 
 
+def test_api_hold_return_simulation_returns_sampled_distribution() -> None:
+    indices = [
+        IndexDefinition(
+            id="sp500",
+            name="S&P 500",
+            country="United States",
+            symbol="^GSPC",
+        )
+    ]
+    app = create_app(
+        indices=indices,
+        provider=FixedPriceProvider(
+            [
+                PricePoint(date=date(2020, 1, 2), close=100.0),
+                PricePoint(date=date(2020, 6, 1), close=120.0),
+                PricePoint(date=date(2021, 1, 4), close=110.0),
+                PricePoint(date=date(2021, 6, 1), close=132.0),
+            ]
+        ),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get(
+        "/api/simulations/hold-return"
+        "?id=sp500&sample_count=2&holding_years=1&seed=1"
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["index"] == {
+        "id": "sp500",
+        "name": "S&P 500",
+        "country": "United States",
+        "symbol": "^GSPC",
+    }
+    assert payload["parameters"] == {
+        "sample_count": 2,
+        "holding_years": 1,
+        "seed": 1,
+    }
+    assert payload["data_range"] == {
+        "start": "2020-01-02",
+        "end": "2021-06-01",
+    }
+    assert payload["summary"]["sample_count"] == 2
+    assert len(payload["samples"]) == 2
+    assert {
+        "buy_date",
+        "sell_date",
+        "buy_close",
+        "sell_close",
+        "return_percent",
+    } <= set(payload["samples"][0])
+
+
+def test_api_hold_return_simulation_rejects_insufficient_history() -> None:
+    indices = [
+        IndexDefinition(
+            id="sp500",
+            name="S&P 500",
+            country="United States",
+            symbol="^GSPC",
+        )
+    ]
+    app = create_app(
+        indices=indices,
+        provider=FixedPriceProvider(
+            [
+                PricePoint(date=date(2020, 1, 2), close=100.0),
+                PricePoint(date=date(2020, 6, 1), close=120.0),
+            ]
+        ),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get(
+        "/api/simulations/hold-return"
+        "?id=sp500&sample_count=2&holding_years=1&seed=1"
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "no eligible buy dates exist"
+
+
 def test_root_serves_frontend() -> None:
     response = _client().get("/")
 
@@ -128,3 +212,15 @@ class PartiallyFailingProvider:
             PricePoint(date=date(2024, 1, 1), close=100.0),
             PricePoint(date=date(2024, 1, 2), close=110.0),
         ]
+
+
+class FixedPriceProvider:
+    def __init__(self, points: list[PricePoint]) -> None:
+        self._points = points
+
+    def fetch_prices(
+        self,
+        index: IndexDefinition,
+        span: TimeSpan,
+    ) -> list[PricePoint]:
+        return self._points

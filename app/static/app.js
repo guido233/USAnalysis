@@ -17,6 +17,11 @@ const state = {
   indices: [],
   selectedIds: new Set(),
   span: "MAX",
+  simulation: {
+    indexId: "",
+    holdingYears: 1,
+    sampleCount: 500,
+  },
 };
 
 const elements = {
@@ -28,19 +33,34 @@ const elements = {
   legend: document.querySelector("#legend"),
   warnings: document.querySelector("#warnings"),
   caption: document.querySelector("#chart-caption"),
+  simulationIndex: document.querySelector("#simulation-index"),
+  simulationYears: document.querySelector("#simulation-years"),
+  simulationSamples: document.querySelector("#simulation-samples"),
+  runSimulation: document.querySelector("#run-simulation"),
+  simulationStatus: document.querySelector("#simulation-status"),
+  simulationSummary: document.querySelector("#simulation-summary"),
+  simulationHistogram: document.querySelector("#simulation-histogram"),
+  simulationSampleTable: document.querySelector("#simulation-sample-table"),
 };
 
 async function initialize() {
   renderRanges();
   elements.refresh.addEventListener("click", loadTrends);
+  elements.runSimulation.addEventListener("click", loadSimulation);
+  elements.simulationIndex.addEventListener("change", () => {
+    state.simulation.indexId = elements.simulationIndex.value;
+  });
 
   try {
     const response = await fetch("/api/indices");
     const payload = await response.json();
     state.indices = payload.indices;
     state.indices.slice(0, 4).forEach((index) => state.selectedIds.add(index.id));
+    state.simulation.indexId = state.indices[0]?.id ?? "";
     renderIndices();
+    renderSimulationIndexOptions();
     await loadTrends();
+    await loadSimulation();
   } catch (error) {
     setStatus(`Unable to load indices: ${error.message}`);
   }
@@ -91,6 +111,17 @@ function renderRanges() {
   });
 }
 
+function renderSimulationIndexOptions() {
+  elements.simulationIndex.replaceChildren();
+  state.indices.forEach((index) => {
+    const option = document.createElement("option");
+    option.value = index.id;
+    option.textContent = `${index.name} (${index.country})`;
+    option.selected = index.id === state.simulation.indexId;
+    elements.simulationIndex.append(option);
+  });
+}
+
 async function loadTrends() {
   const ids = Array.from(state.selectedIds);
   if (ids.length === 0) {
@@ -120,6 +151,50 @@ async function loadTrends() {
     setStatus(`${payload.series.length} series loaded, ${pointCount.toLocaleString()} data points`);
   } catch (error) {
     setStatus(`Unable to load trends: ${error.message}`);
+  }
+}
+
+async function loadSimulation() {
+  if (state.indices.length === 0) {
+    return;
+  }
+
+  const indexId = elements.simulationIndex.value || state.simulation.indexId || state.indices[0].id;
+  const holdingYears = clampInteger(elements.simulationYears.value, 1, 30, 1);
+  const sampleCount = clampInteger(elements.simulationSamples.value, 1, 5000, 500);
+  state.simulation = {
+    indexId,
+    holdingYears,
+    sampleCount,
+  };
+  elements.simulationYears.value = String(holdingYears);
+  elements.simulationSamples.value = String(sampleCount);
+  setSimulationStatus("Running simulation...");
+
+  const query = new URLSearchParams({
+    id: indexId,
+    sample_count: String(sampleCount),
+    holding_years: String(holdingYears),
+  });
+
+  try {
+    const response = await fetch(`/api/simulations/hold-return?${query.toString()}`);
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.detail || `API returned ${response.status}`);
+    }
+    const payload = await response.json();
+    renderSimulationSummary(payload.summary);
+    drawSimulationHistogram(payload.samples);
+    renderSimulationSamples(payload.samples);
+    setSimulationStatus(
+      `${payload.index.name}: ${payload.summary.sample_count.toLocaleString()} samples, ${payload.data_range.start} to ${payload.data_range.end}`,
+    );
+  } catch (error) {
+    elements.simulationSummary.replaceChildren();
+    drawSimulationHistogram([]);
+    renderSimulationSamples([]);
+    setSimulationStatus(`Unable to run simulation: ${error.message}`);
   }
 }
 
@@ -309,6 +384,149 @@ function renderWarnings(warnings) {
   });
 }
 
+function renderSimulationSummary(summary) {
+  const metrics = [
+    ["Average", formatPercent(summary.average_return_percent)],
+    ["Median", formatPercent(summary.median_return_percent)],
+    ["Win Rate", formatPercent(summary.win_rate_percent)],
+    ["Worst", formatPercent(summary.min_return_percent)],
+    ["Best", formatPercent(summary.max_return_percent)],
+    ["Samples", summary.sample_count.toLocaleString()],
+  ];
+
+  elements.simulationSummary.replaceChildren();
+  metrics.forEach(([label, value]) => {
+    const item = document.createElement("div");
+    item.className = "metric";
+    item.innerHTML = `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`;
+    elements.simulationSummary.append(item);
+  });
+}
+
+function drawSimulationHistogram(samples) {
+  elements.simulationHistogram.replaceChildren();
+
+  if (samples.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No simulation data";
+    elements.simulationHistogram.append(empty);
+    return;
+  }
+
+  const returns = samples.map((sample) => sample.return_percent);
+  let minReturn = Math.min(...returns);
+  let maxReturn = Math.max(...returns);
+  if (minReturn === maxReturn) {
+    minReturn -= 1;
+    maxReturn += 1;
+  }
+  minReturn = Math.min(minReturn, 0);
+  maxReturn = Math.max(maxReturn, 0);
+
+  const binCount = Math.min(28, Math.max(12, Math.ceil(Math.sqrt(samples.length))));
+  const binWidth = (maxReturn - minReturn) / binCount;
+  const bins = Array.from({ length: binCount }, (_, index) => ({
+    start: minReturn + binWidth * index,
+    end: minReturn + binWidth * (index + 1),
+    count: 0,
+  }));
+
+  returns.forEach((value) => {
+    const index = Math.min(
+      Math.floor((value - minReturn) / binWidth),
+      bins.length - 1,
+    );
+    bins[Math.max(index, 0)].count += 1;
+  });
+
+  const width = 960;
+  const height = 300;
+  const pad = { top: 20, right: 24, bottom: 42, left: 48 };
+  const innerWidth = width - pad.left - pad.right;
+  const innerHeight = height - pad.top - pad.bottom;
+  const maxCount = Math.max(...bins.map((bin) => bin.count));
+  const svg = createSvg("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    role: "img",
+    "aria-label": "Sample return distribution histogram",
+  });
+
+  [0, maxCount].forEach((value) => {
+    const y = scaleY(value, 0, maxCount, pad.top, innerHeight);
+    svg.append(createSvg("line", {
+      x1: pad.left,
+      y1: y,
+      x2: width - pad.right,
+      y2: y,
+      class: "gridline",
+    }));
+    svg.append(createSvg("text", {
+      x: 14,
+      y: y + 4,
+      class: "axis-label",
+    }, value.toFixed(0)));
+  });
+
+  if (minReturn < 0 && maxReturn > 0) {
+    const zeroX = scaleX(0, minReturn, maxReturn, pad.left, innerWidth);
+    svg.append(createSvg("line", {
+      x1: zeroX,
+      y1: pad.top,
+      x2: zeroX,
+      y2: pad.top + innerHeight,
+      class: "zero-line",
+    }));
+  }
+
+  bins.forEach((bin) => {
+    const x = scaleX(bin.start, minReturn, maxReturn, pad.left, innerWidth);
+    const nextX = scaleX(bin.end, minReturn, maxReturn, pad.left, innerWidth);
+    const barWidth = Math.max(nextX - x - 2, 1);
+    const barHeight = maxCount === 0 ? 0 : (bin.count / maxCount) * innerHeight;
+    const y = pad.top + innerHeight - barHeight;
+    const midpoint = (bin.start + bin.end) / 2;
+
+    svg.append(createSvg("rect", {
+      x,
+      y,
+      width: barWidth,
+      height: barHeight,
+      class: midpoint >= 0 ? "histogram-bar positive" : "histogram-bar negative",
+    }));
+  });
+
+  [minReturn, 0, maxReturn].forEach((value) => {
+    if (value < minReturn || value > maxReturn) {
+      return;
+    }
+    const x = scaleX(value, minReturn, maxReturn, pad.left, innerWidth);
+    svg.append(createSvg("text", {
+      x,
+      y: height - 14,
+      class: "axis-date-label",
+      "text-anchor": "middle",
+    }, formatPercent(value)));
+  });
+
+  elements.simulationHistogram.append(svg);
+}
+
+function renderSimulationSamples(samples) {
+  elements.simulationSampleTable.replaceChildren();
+  samples.slice(0, 12).forEach((sample) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${escapeHtml(sample.buy_date)}</td>
+      <td>${escapeHtml(sample.sell_date)}</td>
+      <td>${escapeHtml(formatNumber(sample.buy_close))}</td>
+      <td>${escapeHtml(formatNumber(sample.sell_close))}</td>
+      <td class="${sample.return_percent >= 0 ? "gain" : "loss"}">${escapeHtml(formatPercent(sample.return_percent))}</td>
+    `;
+    elements.simulationSampleTable.append(row);
+  });
+}
+
 function scaleY(value, minValue, maxValue, top, height) {
   if (maxValue === minValue) {
     return top + height / 2;
@@ -419,6 +637,28 @@ function clamp(value, minValue, maxValue) {
   return Math.min(Math.max(value, minValue), maxValue);
 }
 
+function clampInteger(value, minValue, maxValue, fallback) {
+  const parsed = Number.parseInt(value, 10);
+  if (Number.isNaN(parsed)) {
+    return fallback;
+  }
+  return Math.min(Math.max(parsed, minValue), maxValue);
+}
+
+function formatPercent(value) {
+  return `${value.toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  })}%`;
+}
+
+function formatNumber(value) {
+  return value.toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+  });
+}
+
 function createSvg(tag, attrs, text) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
@@ -430,6 +670,10 @@ function createSvg(tag, attrs, text) {
 
 function setStatus(message) {
   elements.status.textContent = message;
+}
+
+function setSimulationStatus(message) {
+  elements.simulationStatus.textContent = message;
 }
 
 function escapeHtml(value) {
