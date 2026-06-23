@@ -22,7 +22,7 @@ The initial list keeps all existing indices and adds a small curated set:
 
 - Stocks: Apple, Microsoft, Nvidia, Tesla, Berkshire Hathaway
 - Commodities: Gold, WTI Crude Oil, Silver, Copper, Natural Gas
-- FX: EUR/USD, USD/JPY, GBP/USD, USD/CNH, AUD/USD
+- FX: EUR/USD, USD/JPY, GBP/USD, USD/CNY, AUD/USD
 
 ## API Design
 
