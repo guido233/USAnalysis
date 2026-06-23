@@ -79,6 +79,411 @@ assets:
     category: stock
     region: United States
     symbol: BRK-B
+  - id: amzn
+    name: Amazon
+    category: stock
+    region: United States
+    symbol: AMZN
+  - id: googl
+    name: Alphabet Class A
+    category: stock
+    region: United States
+    symbol: GOOGL
+  - id: meta
+    name: Meta Platforms
+    category: stock
+    region: United States
+    symbol: META
+  - id: jpm
+    name: JPMorgan Chase
+    category: stock
+    region: United States
+    symbol: JPM
+  - id: v
+    name: Visa
+    category: stock
+    region: United States
+    symbol: V
+  - id: ma
+    name: Mastercard
+    category: stock
+    region: United States
+    symbol: MA
+  - id: unh
+    name: UnitedHealth Group
+    category: stock
+    region: United States
+    symbol: UNH
+  - id: xom
+    name: Exxon Mobil
+    category: stock
+    region: United States
+    symbol: XOM
+  - id: lly
+    name: Eli Lilly
+    category: stock
+    region: United States
+    symbol: LLY
+  - id: avgo
+    name: Broadcom
+    category: stock
+    region: United States
+    symbol: AVGO
+  - id: wmt
+    name: Walmart
+    category: stock
+    region: United States
+    symbol: WMT
+  - id: jnj
+    name: Johnson & Johnson
+    category: stock
+    region: United States
+    symbol: JNJ
+  - id: pg
+    name: Procter & Gamble
+    category: stock
+    region: United States
+    symbol: PG
+  - id: hd
+    name: Home Depot
+    category: stock
+    region: United States
+    symbol: HD
+  - id: cost
+    name: Costco
+    category: stock
+    region: United States
+    symbol: COST
+  - id: nflx
+    name: Netflix
+    category: stock
+    region: United States
+    symbol: NFLX
+  - id: orcl
+    name: Oracle
+    category: stock
+    region: United States
+    symbol: ORCL
+  - id: bac
+    name: Bank of America
+    category: stock
+    region: United States
+    symbol: BAC
+  - id: ko
+    name: Coca-Cola
+    category: stock
+    region: United States
+    symbol: KO
+  - id: abbv
+    name: AbbVie
+    category: stock
+    region: United States
+    symbol: ABBV
+  - id: mrk
+    name: Merck
+    category: stock
+    region: United States
+    symbol: MRK
+  - id: cvx
+    name: Chevron
+    category: stock
+    region: United States
+    symbol: CVX
+  - id: pep
+    name: PepsiCo
+    category: stock
+    region: United States
+    symbol: PEP
+  - id: crm
+    name: Salesforce
+    category: stock
+    region: United States
+    symbol: CRM
+  - id: amd
+    name: AMD
+    category: stock
+    region: United States
+    symbol: AMD
+  - id: csco
+    name: Cisco
+    category: stock
+    region: United States
+    symbol: CSCO
+  - id: mcd
+    name: McDonald's
+    category: stock
+    region: United States
+    symbol: MCD
+  - id: adbe
+    name: Adobe
+    category: stock
+    region: United States
+    symbol: ADBE
+  - id: qcom
+    name: Qualcomm
+    category: stock
+    region: United States
+    symbol: QCOM
+  - id: txn
+    name: Texas Instruments
+    category: stock
+    region: United States
+    symbol: TXN
+  - id: ibm
+    name: IBM
+    category: stock
+    region: United States
+    symbol: IBM
+  - id: ge
+    name: GE Aerospace
+    category: stock
+    region: United States
+    symbol: GE
+  - id: cat
+    name: Caterpillar
+    category: stock
+    region: United States
+    symbol: CAT
+  - id: gs
+    name: Goldman Sachs
+    category: stock
+    region: United States
+    symbol: GS
+  - id: dis
+    name: Walt Disney
+    category: stock
+    region: United States
+    symbol: DIS
+  - id: intu
+    name: Intuit
+    category: stock
+    region: United States
+    symbol: INTU
+  - id: amgn
+    name: Amgen
+    category: stock
+    region: United States
+    symbol: AMGN
+  - id: tmo
+    name: Thermo Fisher Scientific
+    category: stock
+    region: United States
+    symbol: TMO
+  - id: now
+    name: ServiceNow
+    category: stock
+    region: United States
+    symbol: NOW
+  - id: lin
+    name: Linde
+    category: stock
+    region: United States
+    symbol: LIN
+  - id: cn_600519
+    name: Kweichow Moutai
+    category: stock
+    region: China Mainland
+    symbol: 600519.SS
+  - id: cn_300750
+    name: CATL
+    category: stock
+    region: China Mainland
+    symbol: 300750.SZ
+  - id: cn_601318
+    name: Ping An Insurance
+    category: stock
+    region: China Mainland
+    symbol: 601318.SS
+  - id: cn_600036
+    name: China Merchants Bank
+    category: stock
+    region: China Mainland
+    symbol: 600036.SS
+  - id: cn_000858
+    name: Wuliangye Yibin
+    category: stock
+    region: China Mainland
+    symbol: 000858.SZ
+  - id: cn_002594
+    name: BYD
+    category: stock
+    region: China Mainland
+    symbol: 002594.SZ
+  - id: cn_000333
+    name: Midea Group
+    category: stock
+    region: China Mainland
+    symbol: 000333.SZ
+  - id: cn_601398
+    name: ICBC
+    category: stock
+    region: China Mainland
+    symbol: 601398.SS
+  - id: cn_601288
+    name: Agricultural Bank of China
+    category: stock
+    region: China Mainland
+    symbol: 601288.SS
+  - id: cn_601988
+    name: Bank of China
+    category: stock
+    region: China Mainland
+    symbol: 601988.SS
+  - id: cn_601857
+    name: PetroChina
+    category: stock
+    region: China Mainland
+    symbol: 601857.SS
+  - id: cn_600028
+    name: Sinopec
+    category: stock
+    region: China Mainland
+    symbol: 600028.SS
+  - id: cn_600941
+    name: China Mobile
+    category: stock
+    region: China Mainland
+    symbol: 600941.SS
+  - id: cn_600938
+    name: CNOOC
+    category: stock
+    region: China Mainland
+    symbol: 600938.SS
+  - id: cn_601899
+    name: Zijin Mining
+    category: stock
+    region: China Mainland
+    symbol: 601899.SS
+  - id: cn_600276
+    name: Jiangsu Hengrui Medicine
+    category: stock
+    region: China Mainland
+    symbol: 600276.SS
+  - id: cn_600309
+    name: Wanhua Chemical
+    category: stock
+    region: China Mainland
+    symbol: 600309.SS
+  - id: cn_002475
+    name: Luxshare Precision
+    category: stock
+    region: China Mainland
+    symbol: 002475.SZ
+  - id: cn_300760
+    name: Mindray Bio-Medical
+    category: stock
+    region: China Mainland
+    symbol: 300760.SZ
+  - id: cn_002415
+    name: Hikvision
+    category: stock
+    region: China Mainland
+    symbol: 002415.SZ
+  - id: cn_300059
+    name: East Money
+    category: stock
+    region: China Mainland
+    symbol: 300059.SZ
+  - id: cn_601138
+    name: Foxconn Industrial Internet
+    category: stock
+    region: China Mainland
+    symbol: 601138.SS
+  - id: cn_601012
+    name: LONGi Green Energy
+    category: stock
+    region: China Mainland
+    symbol: 601012.SS
+  - id: cn_000651
+    name: Gree Electric Appliances
+    category: stock
+    region: China Mainland
+    symbol: 000651.SZ
+  - id: cn_600104
+    name: SAIC Motor
+    category: stock
+    region: China Mainland
+    symbol: 600104.SS
+  - id: cn_601633
+    name: Great Wall Motor
+    category: stock
+    region: China Mainland
+    symbol: 601633.SS
+  - id: cn_000725
+    name: BOE Technology
+    category: stock
+    region: China Mainland
+    symbol: 000725.SZ
+  - id: cn_601166
+    name: Industrial Bank
+    category: stock
+    region: China Mainland
+    symbol: 601166.SS
+  - id: cn_600030
+    name: CITIC Securities
+    category: stock
+    region: China Mainland
+    symbol: 600030.SS
+  - id: cn_601088
+    name: China Shenhua Energy
+    category: stock
+    region: China Mainland
+    symbol: 601088.SS
+  - id: cn_600031
+    name: Sany Heavy Industry
+    category: stock
+    region: China Mainland
+    symbol: 600031.SS
+  - id: cn_600887
+    name: Yili
+    category: stock
+    region: China Mainland
+    symbol: 600887.SS
+  - id: cn_002714
+    name: Muyuan Foods
+    category: stock
+    region: China Mainland
+    symbol: 002714.SZ
+  - id: cn_601888
+    name: China Tourism Group Duty Free
+    category: stock
+    region: China Mainland
+    symbol: 601888.SS
+  - id: cn_002352
+    name: SF Holding
+    category: stock
+    region: China Mainland
+    symbol: 002352.SZ
+  - id: cn_002460
+    name: Ganfeng Lithium
+    category: stock
+    region: China Mainland
+    symbol: 002460.SZ
+  - id: cn_002466
+    name: Tianqi Lithium
+    category: stock
+    region: China Mainland
+    symbol: 002466.SZ
+  - id: cn_002371
+    name: NAURA Technology
+    category: stock
+    region: China Mainland
+    symbol: 002371.SZ
+  - id: cn_603501
+    name: Will Semiconductor
+    category: stock
+    region: China Mainland
+    symbol: 603501.SS
+  - id: cn_300124
+    name: Inovance Technology
+    category: stock
+    region: China Mainland
+    symbol: 300124.SZ
+  - id: cn_300014
+    name: EVE Energy
+    category: stock
+    region: China Mainland
+    symbol: 300014.SZ
   - id: gold
     name: Gold Futures
     category: commodity

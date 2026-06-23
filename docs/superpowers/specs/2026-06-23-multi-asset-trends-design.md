@@ -18,9 +18,9 @@ Assets are configured in one YAML file with these fields:
 - `region`: country, market, or global region label
 - `symbol`: provider symbol
 
-The initial list keeps all existing indices and adds a small curated set:
+The initial list keeps all existing indices and adds an expanded curated set:
 
-- Stocks: Apple, Microsoft, Nvidia, Tesla, Berkshire Hathaway
+- Stocks: major U.S. large-cap stocks and major China A-share large-cap/sector leader stocks
 - Commodities: Gold, WTI Crude Oil, Silver, Copper, Natural Gas
 - FX: EUR/USD, USD/JPY, GBP/USD, USD/CNY, AUD/USD
 
