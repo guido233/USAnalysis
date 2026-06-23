@@ -58,5 +58,8 @@ def test_simulation_metrics_include_calculation_notes() -> None:
     assert "Arithmetic mean of sampled return rates" in app_js
     assert "Share of samples with return above 0%" in app_js
     assert "Return = (sell close / buy close - 1) x 100%" in app_js
-    assert "metric-note" in styles
-    assert "simulation-formula" in styles
+    assert "metric-tooltip" in app_js
+    assert "tabIndex = 0" in app_js
+    assert ".metric:hover .metric-tooltip" in styles
+    assert ".metric:focus-within .metric-tooltip" in styles
+    assert "simulation-formula" not in styles

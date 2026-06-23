@@ -424,12 +424,13 @@ function renderWarnings(warnings) {
 }
 
 function renderSimulationSummary(summary) {
+  const returnFormula = "Return = (sell close / buy close - 1) x 100%";
   const metrics = [
-    ["Average", formatPercent(summary.average_return_percent), "Arithmetic mean of sampled return rates"],
-    ["Median", formatPercent(summary.median_return_percent), "Middle sampled return after sorting"],
-    ["Win Rate", formatPercent(summary.win_rate_percent), "Share of samples with return above 0%"],
-    ["Worst", formatPercent(summary.min_return_percent), "Lowest sampled return rate"],
-    ["Best", formatPercent(summary.max_return_percent), "Highest sampled return rate"],
+    ["Average", formatPercent(summary.average_return_percent), `Arithmetic mean of sampled return rates. ${returnFormula}`],
+    ["Median", formatPercent(summary.median_return_percent), `Middle sampled return after sorting. ${returnFormula}`],
+    ["Win Rate", formatPercent(summary.win_rate_percent), `Share of samples with return above 0%. ${returnFormula}`],
+    ["Worst", formatPercent(summary.min_return_percent), `Lowest sampled return rate. ${returnFormula}`],
+    ["Best", formatPercent(summary.max_return_percent), `Highest sampled return rate. ${returnFormula}`],
     ["Samples", summary.sample_count.toLocaleString(), "Number of simulated buy/sell pairs"],
   ];
 
@@ -437,18 +438,14 @@ function renderSimulationSummary(summary) {
   metrics.forEach(([label, value, note]) => {
     const item = document.createElement("div");
     item.className = "metric";
+    item.tabIndex = 0;
     item.innerHTML = `
       <span>${escapeHtml(label)}</span>
       <strong>${escapeHtml(value)}</strong>
-      <small class="metric-note">${escapeHtml(note)}</small>
+      <small class="metric-tooltip" role="tooltip">${escapeHtml(note)}</small>
     `;
     elements.simulationSummary.append(item);
   });
-
-  const formula = document.createElement("p");
-  formula.className = "simulation-formula";
-  formula.textContent = "Return = (sell close / buy close - 1) x 100%";
-  elements.simulationSummary.append(formula);
 }
 
 function drawSimulationHistogram(samples) {
