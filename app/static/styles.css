@@ -300,6 +300,9 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 10px;
+  position: relative;
+  cursor: help;
+  outline: none;
 }
 
 .metric span {
@@ -315,18 +318,37 @@ h2 {
   font-size: 18px;
 }
 
-.metric-note {
-  display: block;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.35;
+.metric:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #e8f0ff;
 }
 
-.simulation-formula {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-size: 12px;
+.metric-tooltip {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% + 8px);
+  left: 8px;
+  z-index: 3;
+  visibility: hidden;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 10px 24px rgba(24, 33, 47, 0.14);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0;
+  padding: 8px 9px;
+  transform: translateY(4px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease;
+}
+
+.metric:hover .metric-tooltip,
+.metric:focus .metric-tooltip,
+.metric:focus-within .metric-tooltip {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .simulation-chart {
