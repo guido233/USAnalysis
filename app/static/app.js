@@ -1,4 +1,11 @@
 const ranges = ["1M", "3M", "6M", "YTD", "1Y", "3Y", "5Y", "10Y", "20Y", "30Y", "MAX"];
+const assetCategories = [
+  ["all", "All"],
+  ["index", "Indices"],
+  ["stock", "Stocks"],
+  ["commodity", "Commodities"],
+  ["fx", "FX"],
+];
 const palette = [
   "#2563eb",
   "#dc2626",
@@ -14,8 +21,9 @@ const palette = [
 ];
 
 const state = {
-  indices: [],
+  assets: [],
   selectedIds: new Set(),
+  selectedCategory: "all",
   span: "MAX",
   simulation: {
     indexId: "",
@@ -26,6 +34,7 @@ const state = {
 
 const elements = {
   indices: document.querySelector("#indices"),
+  assetCategoryFilter: document.querySelector("#asset-category-filter"),
   ranges: document.querySelector("#ranges"),
   refresh: document.querySelector("#refresh"),
   status: document.querySelector("#status"),
@@ -52,46 +61,76 @@ async function initialize() {
   });
 
   try {
-    const response = await fetch("/api/indices");
+    const response = await fetch("/api/assets");
     const payload = await response.json();
-    state.indices = payload.indices;
-    state.indices.slice(0, 4).forEach((index) => state.selectedIds.add(index.id));
-    state.simulation.indexId = state.indices[0]?.id ?? "";
-    renderIndices();
+    state.assets = payload.assets;
+    state.assets
+      .filter((asset) => asset.category === "index")
+      .slice(0, 4)
+      .forEach((asset) => state.selectedIds.add(asset.id));
+    state.simulation.indexId = state.assets[0]?.id ?? "";
+    renderAssetCategoryFilters();
+    renderAssets();
     renderSimulationIndexOptions();
     await loadTrends();
     await loadSimulation();
   } catch (error) {
-    setStatus(`Unable to load indices: ${error.message}`);
+    setStatus(`Unable to load assets: ${error.message}`);
   }
 }
 
-function renderIndices() {
+function renderAssetCategoryFilters() {
+  elements.assetCategoryFilter.replaceChildren();
+
+  assetCategories.forEach(([category, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = category === state.selectedCategory
+      ? "category-button active"
+      : "category-button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      state.selectedCategory = category;
+      renderAssetCategoryFilters();
+      renderAssets();
+    });
+    elements.assetCategoryFilter.append(button);
+  });
+}
+
+function renderAssets() {
   elements.indices.replaceChildren();
 
-  state.indices.forEach((index) => {
+  filteredAssets().forEach((asset) => {
     const label = document.createElement("label");
     label.className = "index-option";
 
     const input = document.createElement("input");
     input.type = "checkbox";
-    input.value = index.id;
-    input.checked = state.selectedIds.has(index.id);
+    input.value = asset.id;
+    input.checked = state.selectedIds.has(asset.id);
     input.addEventListener("change", () => {
       if (input.checked) {
-        state.selectedIds.add(index.id);
+        state.selectedIds.add(asset.id);
       } else {
-        state.selectedIds.delete(index.id);
+        state.selectedIds.delete(asset.id);
       }
       loadTrends();
     });
 
     const text = document.createElement("span");
-    text.innerHTML = `<strong>${escapeHtml(index.name)}</strong><small>${escapeHtml(index.country)}</small>`;
+    text.innerHTML = `<strong>${escapeHtml(asset.name)}</strong><small>${escapeHtml(formatAssetMeta(asset))}</small>`;
 
     label.append(input, text);
     elements.indices.append(label);
   });
+}
+
+function filteredAssets() {
+  if (state.selectedCategory === "all") {
+    return state.assets;
+  }
+  return state.assets.filter((asset) => asset.category === state.selectedCategory);
 }
 
 function renderRanges() {
@@ -113,11 +152,11 @@ function renderRanges() {
 
 function renderSimulationIndexOptions() {
   elements.simulationIndex.replaceChildren();
-  state.indices.forEach((index) => {
+  state.assets.forEach((asset) => {
     const option = document.createElement("option");
-    option.value = index.id;
-    option.textContent = `${index.name} (${index.country})`;
-    option.selected = index.id === state.simulation.indexId;
+    option.value = asset.id;
+    option.textContent = `${asset.name} (${formatAssetMeta(asset)})`;
+    option.selected = asset.id === state.simulation.indexId;
     elements.simulationIndex.append(option);
   });
 }
@@ -155,11 +194,11 @@ async function loadTrends() {
 }
 
 async function loadSimulation() {
-  if (state.indices.length === 0) {
+  if (state.assets.length === 0) {
     return;
   }
 
-  const indexId = elements.simulationIndex.value || state.simulation.indexId || state.indices[0].id;
+  const indexId = elements.simulationIndex.value || state.simulation.indexId || state.assets[0].id;
   const holdingYears = clampInteger(elements.simulationYears.value, 1, 30, 1);
   const sampleCount = clampInteger(elements.simulationSamples.value, 1, 5000, 500);
   state.simulation = {
@@ -657,6 +696,11 @@ function formatNumber(value) {
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
   });
+}
+
+function formatAssetMeta(asset) {
+  const category = assetCategories.find(([id]) => id === asset.category)?.[1] || asset.category;
+  return `${category} · ${asset.region}`;
 }
 
 function createSvg(tag, attrs, text) {

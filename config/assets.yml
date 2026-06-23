@@ -1,0 +1,131 @@
+assets:
+  - id: sp500
+    name: S&P 500
+    category: index
+    region: United States
+    symbol: "^GSPC"
+  - id: nasdaq100
+    name: Nasdaq 100
+    category: index
+    region: United States
+    symbol: "^NDX"
+  - id: dowjones
+    name: Dow Jones Industrial Average
+    category: index
+    region: United States
+    symbol: "^DJI"
+  - id: ftse100
+    name: FTSE 100
+    category: index
+    region: United Kingdom
+    symbol: "^FTSE"
+  - id: dax
+    name: DAX
+    category: index
+    region: Germany
+    symbol: "^GDAXI"
+  - id: cac40
+    name: CAC 40
+    category: index
+    region: France
+    symbol: "^FCHI"
+  - id: nikkei225
+    name: Nikkei 225
+    category: index
+    region: Japan
+    symbol: "^N225"
+  - id: hsi
+    name: Hang Seng Index
+    category: index
+    region: Hong Kong
+    symbol: "^HSI"
+  - id: shanghai
+    name: Shanghai Composite
+    category: index
+    region: China Mainland
+    symbol: "000001.SS"
+  - id: shenzhen
+    name: Shenzhen Component
+    category: index
+    region: China Mainland
+    symbol: "399001.SZ"
+  - id: nifty50
+    name: Nifty 50
+    category: index
+    region: India
+    symbol: "^NSEI"
+  - id: aapl
+    name: Apple
+    category: stock
+    region: United States
+    symbol: AAPL
+  - id: msft
+    name: Microsoft
+    category: stock
+    region: United States
+    symbol: MSFT
+  - id: nvda
+    name: Nvidia
+    category: stock
+    region: United States
+    symbol: NVDA
+  - id: tsla
+    name: Tesla
+    category: stock
+    region: United States
+    symbol: TSLA
+  - id: brkb
+    name: Berkshire Hathaway Class B
+    category: stock
+    region: United States
+    symbol: BRK-B
+  - id: gold
+    name: Gold Futures
+    category: commodity
+    region: Global
+    symbol: GC=F
+  - id: crudeoil
+    name: WTI Crude Oil Futures
+    category: commodity
+    region: Global
+    symbol: CL=F
+  - id: silver
+    name: Silver Futures
+    category: commodity
+    region: Global
+    symbol: SI=F
+  - id: copper
+    name: Copper Futures
+    category: commodity
+    region: Global
+    symbol: HG=F
+  - id: naturalgas
+    name: Natural Gas Futures
+    category: commodity
+    region: Global
+    symbol: NG=F
+  - id: eurusd
+    name: EUR/USD
+    category: fx
+    region: Foreign Exchange
+    symbol: EURUSD=X
+  - id: usdjpy
+    name: USD/JPY
+    category: fx
+    region: Foreign Exchange
+    symbol: JPY=X
+  - id: gbpusd
+    name: GBP/USD
+    category: fx
+    region: Foreign Exchange
+    symbol: GBPUSD=X
+  - id: usdcnh
+    name: USD/CNH
+    category: fx
+    region: Foreign Exchange
+    symbol: CNH=X
+  - id: audusd
+    name: AUD/USD
+    category: fx
+    region: Foreign Exchange
+    symbol: AUDUSD=X

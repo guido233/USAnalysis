@@ -3,7 +3,7 @@ from datetime import date
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.models import IndexDefinition, PricePoint, TimeSpan
+from app.models import AssetDefinition, IndexDefinition, PricePoint, TimeSpan
 from app.providers import SampleDataProvider
 
 
@@ -52,6 +52,79 @@ def test_api_indices_returns_configured_indices() -> None:
     }
 
 
+def test_api_assets_returns_configured_mixed_assets() -> None:
+    app = create_app(
+        indices=[
+            AssetDefinition(
+                id="sp500",
+                name="S&P 500",
+                category="index",
+                region="United States",
+                symbol="^GSPC",
+            ),
+            AssetDefinition(
+                id="aapl",
+                name="Apple",
+                category="stock",
+                region="United States",
+                symbol="AAPL",
+            ),
+        ],
+        provider=SampleDataProvider(as_of=date(2024, 1, 31)),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get("/api/assets")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "assets": [
+            {
+                "id": "sp500",
+                "name": "S&P 500",
+                "category": "index",
+                "region": "United States",
+                "symbol": "^GSPC",
+            },
+            {
+                "id": "aapl",
+                "name": "Apple",
+                "category": "stock",
+                "region": "United States",
+                "symbol": "AAPL",
+            },
+        ]
+    }
+
+
+def test_api_indices_filters_asset_list_to_indices() -> None:
+    app = create_app(
+        indices=[
+            AssetDefinition(
+                id="sp500",
+                name="S&P 500",
+                category="index",
+                region="United States",
+                symbol="^GSPC",
+            ),
+            AssetDefinition(
+                id="aapl",
+                name="Apple",
+                category="stock",
+                region="United States",
+                symbol="AAPL",
+            ),
+        ],
+        provider=SampleDataProvider(as_of=date(2024, 1, 31)),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get("/api/indices")
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["indices"]] == ["sp500"]
+
+
 def test_api_trends_returns_normalized_series() -> None:
     response = _client().get("/api/trends?ids=sp500,nikkei225&span=1M")
 
@@ -65,6 +138,51 @@ def test_api_trends_returns_normalized_series() -> None:
     ]
     assert payload["series"][0]["points"][0]["normalized"] == 100.0
     assert payload["series"][0]["points"][-1]["date"] == "2024-01-31"
+
+
+def test_api_trends_accepts_stocks_commodities_and_fx() -> None:
+    app = create_app(
+        indices=[
+            AssetDefinition(
+                id="aapl",
+                name="Apple",
+                category="stock",
+                region="United States",
+                symbol="AAPL",
+            ),
+            AssetDefinition(
+                id="gold",
+                name="Gold Futures",
+                category="commodity",
+                region="Global",
+                symbol="GC=F",
+            ),
+            AssetDefinition(
+                id="eurusd",
+                name="EUR/USD",
+                category="fx",
+                region="Foreign Exchange",
+                symbol="EURUSD=X",
+            ),
+        ],
+        provider=SampleDataProvider(as_of=date(2024, 1, 31)),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get("/api/trends?ids=aapl,gold,eurusd&span=1M")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert [series["id"] for series in payload["series"]] == [
+        "aapl",
+        "gold",
+        "eurusd",
+    ]
+    assert [series["category"] for series in payload["series"]] == [
+        "stock",
+        "commodity",
+        "fx",
+    ]
 
 
 def test_api_trends_rejects_unknown_index_ids() -> None:
