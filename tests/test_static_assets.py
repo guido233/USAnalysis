@@ -26,3 +26,13 @@ def test_frontend_contains_hold_return_simulation_module() -> None:
     assert "/api/simulations/hold-return" in app_js
     assert "drawSimulationHistogram" in app_js
     assert "renderSimulationSummary" in app_js
+
+
+def test_frontend_contains_asset_category_filters() -> None:
+    index_html = Path("app/static/index.html").read_text(encoding="utf-8")
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+
+    assert "asset-category-filter" in index_html
+    assert "/api/assets" in app_js
+    assert "renderAssetCategoryFilters" in app_js
+    assert "selectedCategory" in app_js

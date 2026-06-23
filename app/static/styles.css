@@ -113,6 +113,30 @@ h2 {
   margin-top: 12px;
 }
 
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.category-button {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0 11px;
+}
+
+.category-button.active {
+  border-color: var(--accent);
+  background: #e8f0ff;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
 .index-option {
   display: flex;
   align-items: center;

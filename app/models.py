@@ -5,11 +5,28 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class AssetDefinition:
+    id: str
+    name: str
+    category: str
+    region: str
+    symbol: str
+
+
+@dataclass(frozen=True)
 class IndexDefinition:
     id: str
     name: str
     country: str
     symbol: str
+
+    @property
+    def category(self) -> str:
+        return "index"
+
+    @property
+    def region(self) -> str:
+        return self.country
 
 
 @dataclass(frozen=True)

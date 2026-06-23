@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.config import load_indices
+from app.config import load_assets, load_indices
 
 
 def test_load_indices_reads_configured_indices(tmp_path: Path) -> None:
@@ -25,6 +25,37 @@ indices:
     assert indices[0].name == "S&P 500"
     assert indices[0].country == "United States"
     assert indices[0].symbol == "^GSPC"
+
+
+def test_load_assets_reads_mixed_asset_categories(tmp_path: Path) -> None:
+    config_path = tmp_path / "assets.yml"
+    config_path.write_text(
+        """
+assets:
+  - id: aapl
+    name: Apple
+    category: stock
+    region: United States
+    symbol: AAPL
+  - id: gold
+    name: Gold Futures
+    category: commodity
+    region: Global
+    symbol: GC=F
+""".strip(),
+        encoding="utf-8",
+    )
+
+    assets = load_assets(config_path)
+
+    assert len(assets) == 2
+    assert assets[0].id == "aapl"
+    assert assets[0].category == "stock"
+    assert assets[0].region == "United States"
+    assert assets[0].symbol == "AAPL"
+    assert assets[1].id == "gold"
+    assert assets[1].category == "commodity"
+    assert assets[1].region == "Global"
 
 
 def test_load_indices_rejects_duplicate_ids(tmp_path: Path) -> None:
@@ -57,3 +88,15 @@ def test_load_indices_default_path_is_not_cwd_dependent(
     indices = load_indices()
 
     assert indices[0].id == "sp500"
+
+
+def test_load_assets_default_path_contains_multiple_asset_categories(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    assets = load_assets()
+
+    categories = {asset.category for asset in assets}
+    assert {"index", "stock", "commodity", "fx"} <= categories
