@@ -109,3 +109,28 @@ def test_default_assets_use_historical_usd_cny_symbol() -> None:
     assert "usdcnh" not in by_id
     assert by_id["usdcny"].name == "USD/CNY"
     assert by_id["usdcny"].symbol == "CNY=X"
+
+
+def test_default_assets_include_major_us_and_china_stocks() -> None:
+    assets = load_assets()
+    us_stock_ids = {
+        asset.id
+        for asset in assets
+        if asset.category == "stock" and asset.region == "United States"
+    }
+    china_stock_ids = {
+        asset.id
+        for asset in assets
+        if asset.category == "stock" and asset.region == "China Mainland"
+    }
+
+    assert len(us_stock_ids) >= 40
+    assert len(china_stock_ids) >= 35
+    assert {"amzn", "googl", "meta", "jpm", "xom"} <= us_stock_ids
+    assert {
+        "cn_600519",
+        "cn_300750",
+        "cn_002594",
+        "cn_600036",
+        "cn_601318",
+    } <= china_stock_ids
