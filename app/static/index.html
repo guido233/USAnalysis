@@ -16,67 +16,70 @@
         <button id="refresh" class="primary" type="button">Refresh</button>
       </header>
 
-      <section class="controls" aria-label="Chart controls">
-        <div>
+      <section class="workspace-layout" aria-label="Market analysis workspace">
+        <aside class="asset-panel" aria-label="Asset controls">
           <h2>Assets</h2>
           <div id="asset-category-filter" class="category-filter" aria-label="Asset category filter"></div>
           <div id="indices" class="index-grid"></div>
-        </div>
-        <div>
-          <h2>Range</h2>
-          <div id="ranges" class="range-grid"></div>
-        </div>
-      </section>
+        </aside>
 
-      <section class="chart-panel" aria-label="Normalized trend chart">
-        <div class="chart-header">
-          <div>
-            <h2>Normalized Performance</h2>
-            <p id="chart-caption" class="caption">Base = 100 at first valid close</p>
-          </div>
-          <div id="legend" class="legend"></div>
-        </div>
-        <div id="chart" class="chart"></div>
-        <div id="warnings" class="warnings" aria-live="polite"></div>
-      </section>
+        <div class="chart-workspace">
+          <section class="range-panel" aria-label="Range controls">
+            <h2>Range</h2>
+            <div id="ranges" class="range-grid"></div>
+          </section>
 
-      <section class="simulation-panel" aria-label="Hold return simulation">
-        <div class="simulation-header">
-          <div>
-            <h2>Hold Return Simulation</h2>
-            <p id="simulation-status" class="caption">Select parameters and run the strategy sample</p>
-          </div>
-          <div class="simulation-controls">
-            <label>
-              <span>Index</span>
-              <select id="simulation-index"></select>
-            </label>
-            <label>
-              <span>Years</span>
-              <input id="simulation-years" type="number" min="1" max="30" value="1">
-            </label>
-            <label>
-              <span>Samples</span>
-              <input id="simulation-samples" type="number" min="1" max="5000" value="500">
-            </label>
-            <button id="run-simulation" class="primary" type="button">Run</button>
-          </div>
-        </div>
-        <div id="simulation-summary" class="metric-grid"></div>
-        <div id="simulation-histogram" class="simulation-chart"></div>
-        <div class="sample-table-wrap">
-          <table class="sample-table">
-            <thead>
-              <tr>
-                <th>Buy</th>
-                <th>Sell</th>
-                <th>Buy Close</th>
-                <th>Sell Close</th>
-                <th>Return</th>
-              </tr>
-            </thead>
-            <tbody id="simulation-sample-table"></tbody>
-          </table>
+          <section class="chart-panel" aria-label="Normalized trend chart">
+            <div class="chart-header">
+              <div>
+                <h2>Normalized Performance</h2>
+                <p id="chart-caption" class="caption">Base = 100 at first valid close</p>
+              </div>
+              <div id="legend" class="legend"></div>
+            </div>
+            <div id="chart" class="chart"></div>
+            <div id="warnings" class="warnings" aria-live="polite"></div>
+          </section>
+
+          <section class="simulation-panel" aria-label="Hold return simulation">
+            <div class="simulation-header">
+              <div>
+                <h2>Hold Return Simulation</h2>
+                <p id="simulation-status" class="caption">Select parameters and run the strategy sample</p>
+              </div>
+              <div class="simulation-controls">
+                <label>
+                  <span>Index</span>
+                  <select id="simulation-index"></select>
+                </label>
+                <label>
+                  <span>Years</span>
+                  <input id="simulation-years" type="number" min="1" max="30" value="1">
+                </label>
+                <label>
+                  <span>Samples</span>
+                  <input id="simulation-samples" type="number" min="1" max="5000" value="500">
+                </label>
+                <button id="run-simulation" class="primary" type="button">Run</button>
+              </div>
+            </div>
+            <div id="simulation-summary" class="metric-grid"></div>
+            <div id="simulation-histogram" class="simulation-chart"></div>
+            <div class="sample-table-wrap">
+              <table class="sample-table">
+                <thead>
+                  <tr>
+                    <th>Buy</th>
+                    <th>Sell</th>
+                    <th>Buy Close</th>
+                    <th>Sell Close</th>
+                    <th>Return</th>
+                  </tr>
+                </thead>
+                <tbody id="simulation-sample-table"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </section>
     </main>

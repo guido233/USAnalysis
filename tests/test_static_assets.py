@@ -36,3 +36,16 @@ def test_frontend_contains_asset_category_filters() -> None:
     assert "/api/assets" in app_js
     assert "renderAssetCategoryFilters" in app_js
     assert "selectedCategory" in app_js
+
+
+def test_frontend_places_asset_list_beside_chart_on_desktop() -> None:
+    index_html = Path("app/static/index.html").read_text(encoding="utf-8")
+    styles = Path("app/static/styles.css").read_text(encoding="utf-8")
+
+    assert "workspace-layout" in index_html
+    assert "asset-panel" in index_html
+    assert "chart-workspace" in index_html
+    assert "range-panel" in index_html
+    assert "grid-template-columns: minmax(260px, 340px) minmax(0, 1fr)" in styles
+    assert "max-height: calc(100vh - 190px)" in styles
+    assert "overflow-y: auto" in styles
