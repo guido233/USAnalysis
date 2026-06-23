@@ -315,6 +315,20 @@ h2 {
   font-size: 18px;
 }
 
+.metric-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.simulation-formula {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .simulation-chart {
   display: grid;
   min-height: 300px;
