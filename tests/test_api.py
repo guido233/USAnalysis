@@ -311,6 +311,59 @@ def test_api_hold_return_simulation_rejects_insufficient_history() -> None:
     assert response.json()["detail"] == "no eligible buy dates exist"
 
 
+def test_api_threshold_exit_simulation_returns_exit_distribution() -> None:
+    indices = [
+        IndexDefinition(
+            id="sp500",
+            name="S&P 500",
+            country="United States",
+            symbol="^GSPC",
+        )
+    ]
+    app = create_app(
+        indices=indices,
+        provider=FixedPriceProvider(
+            [
+                PricePoint(date=date(2020, 1, 2), close=100.0),
+                PricePoint(date=date(2020, 1, 3), close=111.0),
+                PricePoint(date=date(2020, 1, 6), close=90.0),
+                PricePoint(date=date(2021, 1, 6), close=95.0),
+            ]
+        ),
+        cache_ttl_seconds=60,
+    )
+
+    response = TestClient(app).get(
+        "/api/simulations/threshold-exit"
+        "?id=sp500&sample_count=3&take_profit_percent=10"
+        "&stop_loss_percent=10&max_holding_years=1&seed=6"
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["parameters"] == {
+        "sample_count": 3,
+        "take_profit_percent": 10.0,
+        "stop_loss_percent": 10.0,
+        "max_holding_years": 1,
+        "seed": 6,
+    }
+    assert payload["summary"]["sample_count"] == 3
+    assert payload["summary"]["take_profit_rate_percent"] > 0
+    assert payload["summary"]["stop_loss_rate_percent"] > 0
+    assert payload["summary"]["max_holding_rate_percent"] > 0
+    assert payload["summary"]["average_holding_days"] > 0
+    assert {
+        "buy_date",
+        "sell_date",
+        "buy_close",
+        "sell_close",
+        "return_percent",
+        "holding_days",
+        "exit_reason",
+    } <= set(payload["samples"][0])
+
+
 def test_root_serves_frontend() -> None:
     response = _client().get("/")
 

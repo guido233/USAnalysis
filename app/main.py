@@ -12,7 +12,12 @@ from app.config import load_assets
 from app.models import AssetDefinition, IndexDefinition, NormalizedPoint, PricePoint, TimeSpan
 from app.normalization import normalize_series
 from app.providers import MarketDataProvider, create_provider
-from app.simulation import HoldReturnSimulation, simulate_hold_returns
+from app.simulation import (
+    HoldReturnSimulation,
+    ThresholdExitSimulation,
+    simulate_hold_returns,
+    simulate_threshold_exit_returns,
+)
 
 
 STATIC_DIR = Path(__file__).with_name("static")
@@ -146,6 +151,62 @@ def create_app(
             seed=seed,
         )
 
+    @app.get("/api/simulations/threshold-exit")
+    def get_threshold_exit_simulation(
+        id: str = Query(..., description="Asset id to simulate"),
+        sample_count: int = Query(500, ge=1, le=5000),
+        take_profit_percent: float = Query(10.0, gt=0),
+        stop_loss_percent: float = Query(10.0, gt=0),
+        max_holding_years: int = Query(1, ge=1, le=30),
+        seed: int | None = Query(None),
+    ) -> dict[str, object]:
+        asset = _select_assets(configured_assets, [id])[0]
+        cache_key = f"{asset.id}:{TimeSpan.MAX.value}"
+        points = cache.get(cache_key)
+        if points is None:
+            try:
+                points = market_data.fetch_prices(asset, TimeSpan.MAX)
+            except Exception as exc:
+                LOGGER.warning(
+                    "Failed to fetch market data for %s",
+                    asset.id,
+                    exc_info=True,
+                )
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"{asset.id}: data unavailable",
+                ) from exc
+            cache.set(cache_key, points)
+
+        if not points:
+            raise HTTPException(
+                status_code=400,
+                detail=f"{asset.id}: no data available",
+            )
+
+        try:
+            simulation = simulate_threshold_exit_returns(
+                points,
+                sample_count=sample_count,
+                take_profit_percent=take_profit_percent,
+                stop_loss_percent=stop_loss_percent,
+                max_holding_years=max_holding_years,
+                seed=seed,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        return _serialize_threshold_exit_simulation(
+            asset=asset,
+            points=points,
+            simulation=simulation,
+            sample_count=sample_count,
+            take_profit_percent=take_profit_percent,
+            stop_loss_percent=stop_loss_percent,
+            max_holding_years=max_holding_years,
+            seed=seed,
+        )
+
     return app
 
 
@@ -246,6 +307,62 @@ def _serialize_hold_return_simulation(
                 "buy_close": sample.buy_close,
                 "sell_close": sample.sell_close,
                 "return_percent": sample.return_percent,
+            }
+            for sample in simulation.samples
+        ],
+    }
+
+
+def _serialize_threshold_exit_simulation(
+    asset: AssetDefinition | IndexDefinition,
+    points: Sequence[PricePoint],
+    simulation: ThresholdExitSimulation,
+    sample_count: int,
+    take_profit_percent: float,
+    stop_loss_percent: float,
+    max_holding_years: int,
+    seed: int | None,
+) -> dict[str, object]:
+    valid_points = sorted(
+        (point for point in points if point.close > 0),
+        key=lambda point: point.date,
+    )
+    summary = simulation.summary
+
+    return {
+        "index": _serialize_index(asset),
+        "parameters": {
+            "sample_count": sample_count,
+            "take_profit_percent": take_profit_percent,
+            "stop_loss_percent": stop_loss_percent,
+            "max_holding_years": max_holding_years,
+            "seed": seed,
+        },
+        "data_range": {
+            "start": valid_points[0].date.isoformat(),
+            "end": valid_points[-1].date.isoformat(),
+        },
+        "summary": {
+            "sample_count": summary.sample_count,
+            "average_return_percent": summary.average_return_percent,
+            "median_return_percent": summary.median_return_percent,
+            "win_rate_percent": summary.win_rate_percent,
+            "min_return_percent": summary.min_return_percent,
+            "max_return_percent": summary.max_return_percent,
+            "take_profit_rate_percent": summary.take_profit_rate_percent,
+            "stop_loss_rate_percent": summary.stop_loss_rate_percent,
+            "max_holding_rate_percent": summary.max_holding_rate_percent,
+            "average_holding_days": summary.average_holding_days,
+        },
+        "samples": [
+            {
+                "buy_date": sample.buy_date.isoformat(),
+                "sell_date": sample.sell_date.isoformat(),
+                "buy_close": sample.buy_close,
+                "sell_close": sample.sell_close,
+                "return_percent": sample.return_percent,
+                "holding_days": sample.holding_days,
+                "exit_reason": sample.exit_reason,
             }
             for sample in simulation.samples
         ],

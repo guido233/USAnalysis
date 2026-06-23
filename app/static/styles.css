@@ -261,9 +261,39 @@ h2 {
 
 .simulation-controls {
   display: grid;
-  grid-template-columns: minmax(160px, 240px) 92px 112px auto;
+  grid-template-columns: minmax(180px, 260px) repeat(4, minmax(92px, 120px)) auto;
   gap: 10px;
   align-items: end;
+}
+
+.simulation-mode-switch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  flex: 0 0 auto;
+}
+
+.simulation-mode-option {
+  min-height: 38px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.simulation-mode-option:last-child {
+  border-right: 0;
+}
+
+.simulation-mode-option.active {
+  background: #e8f0ff;
+  color: var(--accent-dark);
+  font-weight: 700;
 }
 
 .simulation-controls label {
@@ -283,6 +313,10 @@ h2 {
   background: #ffffff;
   color: var(--text);
   padding: 0 10px;
+}
+
+.simulation-controls [hidden] {
+  display: none;
 }
 
 .legend {
@@ -587,6 +621,15 @@ h2 {
   .simulation-controls,
   .metric-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .simulation-mode-switch {
+    display: flex;
+    width: 100%;
+  }
+
+  .simulation-mode-option {
+    flex: 1 1 0;
   }
 
   .simulation-controls .primary {

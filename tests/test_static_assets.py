@@ -28,6 +28,24 @@ def test_frontend_contains_hold_return_simulation_module() -> None:
     assert "renderSimulationSummary" in app_js
 
 
+def test_frontend_contains_threshold_exit_strategy_module() -> None:
+    index_html = Path("app/static/index.html").read_text(encoding="utf-8")
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+
+    assert "simulation-mode-switch" in index_html
+    assert 'data-simulation-mode="threshold-exit"' in index_html
+    assert 'id="simulation-take-profit"' in index_html
+    assert 'id="simulation-stop-loss"' in index_html
+    assert 'id="simulation-max-holding-years"' in index_html
+    assert "/api/simulations/threshold-exit" in app_js
+    assert "loadThresholdExitSimulation" in app_js
+    assert "exit_reason" in app_js
+    assert "take_profit_rate_percent" in app_js
+    assert "止盈" in app_js
+    assert "止损" in app_js
+    assert "到期卖出" in app_js
+
+
 def test_frontend_contains_asset_category_filters() -> None:
     index_html = Path("app/static/index.html").read_text(encoding="utf-8")
     app_js = Path("app/static/app.js").read_text(encoding="utf-8")
