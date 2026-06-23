@@ -29,7 +29,7 @@ select {
 }
 
 .shell {
-  width: min(1180px, calc(100% - 32px));
+  width: min(1440px, calc(100% - 32px));
   margin: 0 auto;
   padding: 28px 0 36px;
 }
@@ -87,14 +87,15 @@ h2 {
   background: var(--accent-dark);
 }
 
-.controls {
+.workspace-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
   gap: 16px;
-  margin-bottom: 16px;
+  align-items: start;
 }
 
-.controls > div,
+.asset-panel,
+.range-panel,
 .chart-panel,
 .simulation-panel {
   border: 1px solid var(--line);
@@ -102,8 +103,20 @@ h2 {
   background: var(--panel);
 }
 
-.controls > div {
+.asset-panel,
+.range-panel {
   padding: 16px;
+}
+
+.asset-panel {
+  position: sticky;
+  top: 16px;
+}
+
+.chart-workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 .index-grid {
@@ -111,6 +124,13 @@ h2 {
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px;
   margin-top: 12px;
+}
+
+.asset-panel .index-grid {
+  grid-template-columns: 1fr;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .category-filter {
@@ -173,7 +193,7 @@ h2 {
 
 .range-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
   gap: 8px;
   margin-top: 12px;
 }
@@ -463,8 +483,16 @@ h2 {
     flex-direction: column;
   }
 
-  .controls {
+  .workspace-layout {
     grid-template-columns: 1fr;
+  }
+
+  .asset-panel {
+    position: static;
+  }
+
+  .asset-panel .index-grid {
+    max-height: 360px;
   }
 
   .legend {
