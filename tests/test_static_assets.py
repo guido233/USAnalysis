@@ -38,6 +38,21 @@ def test_frontend_contains_asset_category_filters() -> None:
     assert "selectedCategory" in app_js
 
 
+def test_frontend_contains_english_chinese_language_switch() -> None:
+    index_html = Path("app/static/index.html").read_text(encoding="utf-8")
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+
+    assert 'id="language-switch"' in index_html
+    assert 'data-language="en"' in index_html
+    assert 'data-language="zh"' in index_html
+    assert "const translations" in app_js
+    assert "function setLanguage" in app_js
+    assert "中文" in app_js
+    assert "归一化表现" in app_js
+    assert "收益率 = (卖出收盘价 / 买入收盘价 - 1) x 100%" in app_js
+    assert "data-i18n" in index_html
+
+
 def test_frontend_places_asset_list_beside_chart_on_desktop() -> None:
     index_html = Path("app/static/index.html").read_text(encoding="utf-8")
     styles = Path("app/static/styles.css").read_text(encoding="utf-8")
