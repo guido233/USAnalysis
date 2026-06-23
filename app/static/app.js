@@ -425,21 +425,30 @@ function renderWarnings(warnings) {
 
 function renderSimulationSummary(summary) {
   const metrics = [
-    ["Average", formatPercent(summary.average_return_percent)],
-    ["Median", formatPercent(summary.median_return_percent)],
-    ["Win Rate", formatPercent(summary.win_rate_percent)],
-    ["Worst", formatPercent(summary.min_return_percent)],
-    ["Best", formatPercent(summary.max_return_percent)],
-    ["Samples", summary.sample_count.toLocaleString()],
+    ["Average", formatPercent(summary.average_return_percent), "Arithmetic mean of sampled return rates"],
+    ["Median", formatPercent(summary.median_return_percent), "Middle sampled return after sorting"],
+    ["Win Rate", formatPercent(summary.win_rate_percent), "Share of samples with return above 0%"],
+    ["Worst", formatPercent(summary.min_return_percent), "Lowest sampled return rate"],
+    ["Best", formatPercent(summary.max_return_percent), "Highest sampled return rate"],
+    ["Samples", summary.sample_count.toLocaleString(), "Number of simulated buy/sell pairs"],
   ];
 
   elements.simulationSummary.replaceChildren();
-  metrics.forEach(([label, value]) => {
+  metrics.forEach(([label, value, note]) => {
     const item = document.createElement("div");
     item.className = "metric";
-    item.innerHTML = `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>`;
+    item.innerHTML = `
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value)}</strong>
+      <small class="metric-note">${escapeHtml(note)}</small>
+    `;
     elements.simulationSummary.append(item);
   });
+
+  const formula = document.createElement("p");
+  formula.className = "simulation-formula";
+  formula.textContent = "Return = (sell close / buy close - 1) x 100%";
+  elements.simulationSummary.append(formula);
 }
 
 function drawSimulationHistogram(samples) {

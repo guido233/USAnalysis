@@ -49,3 +49,14 @@ def test_frontend_places_asset_list_beside_chart_on_desktop() -> None:
     assert "grid-template-columns: minmax(260px, 340px) minmax(0, 1fr)" in styles
     assert "max-height: calc(100vh - 190px)" in styles
     assert "overflow-y: auto" in styles
+
+
+def test_simulation_metrics_include_calculation_notes() -> None:
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+    styles = Path("app/static/styles.css").read_text(encoding="utf-8")
+
+    assert "Arithmetic mean of sampled return rates" in app_js
+    assert "Share of samples with return above 0%" in app_js
+    assert "Return = (sell close / buy close - 1) x 100%" in app_js
+    assert "metric-note" in styles
+    assert "simulation-formula" in styles
