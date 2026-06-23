@@ -10,30 +10,36 @@
     <main class="shell">
       <header class="topbar">
         <div>
-          <h1>Global Index Trends</h1>
-          <p id="status" class="status">Loading market universe...</p>
+          <h1 data-i18n="app.title">Global Index Trends</h1>
+          <p id="status" class="status" data-i18n="status.loadingUniverse">Loading market universe...</p>
         </div>
-        <button id="refresh" class="primary" type="button">Refresh</button>
+        <div class="topbar-actions">
+          <div id="language-switch" class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="language.ariaLabel">
+            <button class="language-option" type="button" data-language="en">EN</button>
+            <button class="language-option" type="button" data-language="zh">中文</button>
+          </div>
+          <button id="refresh" class="primary" type="button" data-i18n="actions.refresh">Refresh</button>
+        </div>
       </header>
 
-      <section class="workspace-layout" aria-label="Market analysis workspace">
-        <aside class="asset-panel" aria-label="Asset controls">
-          <h2>Assets</h2>
-          <div id="asset-category-filter" class="category-filter" aria-label="Asset category filter"></div>
+      <section class="workspace-layout" aria-label="Market analysis workspace" data-i18n-aria-label="aria.workspace">
+        <aside class="asset-panel" aria-label="Asset controls" data-i18n-aria-label="aria.assetControls">
+          <h2 data-i18n="sections.assets">Assets</h2>
+          <div id="asset-category-filter" class="category-filter" aria-label="Asset category filter" data-i18n-aria-label="aria.assetCategoryFilter"></div>
           <div id="indices" class="index-grid"></div>
         </aside>
 
         <div class="chart-workspace">
-          <section class="range-panel" aria-label="Range controls">
-            <h2>Range</h2>
+          <section class="range-panel" aria-label="Range controls" data-i18n-aria-label="aria.rangeControls">
+            <h2 data-i18n="sections.range">Range</h2>
             <div id="ranges" class="range-grid"></div>
           </section>
 
-          <section class="chart-panel" aria-label="Normalized trend chart">
+          <section class="chart-panel" aria-label="Normalized trend chart" data-i18n-aria-label="aria.normalizedTrendChart">
             <div class="chart-header">
               <div>
-                <h2>Normalized Performance</h2>
-                <p id="chart-caption" class="caption">Base = 100 at first valid close</p>
+                <h2 data-i18n="sections.normalizedPerformance">Normalized Performance</h2>
+                <p id="chart-caption" class="caption" data-i18n="chart.captionInitial">Base = 100 at first valid close</p>
               </div>
               <div id="legend" class="legend"></div>
             </div>
@@ -41,26 +47,26 @@
             <div id="warnings" class="warnings" aria-live="polite"></div>
           </section>
 
-          <section class="simulation-panel" aria-label="Hold return simulation">
+          <section class="simulation-panel" aria-label="Hold return simulation" data-i18n-aria-label="aria.holdReturnSimulation">
             <div class="simulation-header">
               <div>
-                <h2>Hold Return Simulation</h2>
-                <p id="simulation-status" class="caption">Select parameters and run the strategy sample</p>
+                <h2 data-i18n="sections.holdReturnSimulation">Hold Return Simulation</h2>
+                <p id="simulation-status" class="caption" data-i18n="simulation.selectParameters">Select parameters and run the strategy sample</p>
               </div>
               <div class="simulation-controls">
                 <label>
-                  <span>Index</span>
+                  <span data-i18n="simulation.assetLabel">Asset</span>
                   <select id="simulation-index"></select>
                 </label>
                 <label>
-                  <span>Years</span>
+                  <span data-i18n="simulation.yearsLabel">Years</span>
                   <input id="simulation-years" type="number" min="1" max="30" value="1">
                 </label>
                 <label>
-                  <span>Samples</span>
+                  <span data-i18n="simulation.samplesLabel">Samples</span>
                   <input id="simulation-samples" type="number" min="1" max="5000" value="500">
                 </label>
-                <button id="run-simulation" class="primary" type="button">Run</button>
+                <button id="run-simulation" class="primary" type="button" data-i18n="actions.run">Run</button>
               </div>
             </div>
             <div id="simulation-summary" class="metric-grid"></div>
@@ -69,11 +75,11 @@
               <table class="sample-table">
                 <thead>
                   <tr>
-                    <th>Buy</th>
-                    <th>Sell</th>
-                    <th>Buy Close</th>
-                    <th>Sell Close</th>
-                    <th>Return</th>
+                    <th data-i18n="simulation.table.buy">Buy</th>
+                    <th data-i18n="simulation.table.sell">Sell</th>
+                    <th data-i18n="simulation.table.buyClose">Buy Close</th>
+                    <th data-i18n="simulation.table.sellClose">Sell Close</th>
+                    <th data-i18n="simulation.table.return">Return</th>
                   </tr>
                 </thead>
                 <tbody id="simulation-sample-table"></tbody>

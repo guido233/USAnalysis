@@ -42,6 +42,41 @@ select {
   margin-bottom: 18px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.language-switch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+
+.language-option {
+  min-height: 38px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 11px;
+}
+
+.language-option:last-child {
+  border-right: 0;
+}
+
+.language-option.active {
+  background: #e8f0ff;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
 h1,
 h2,
 p {
@@ -517,6 +552,20 @@ h2 {
   .simulation-header {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .topbar-actions {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .language-switch,
+  .topbar-actions .primary {
+    flex: 1 1 auto;
+  }
+
+  .language-option {
+    flex: 1 1 0;
   }
 
   .workspace-layout {
