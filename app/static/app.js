@@ -75,19 +75,38 @@ const translations = {
       selectParameters: "Select parameters and run the strategy sample",
       assetLabel: "Asset",
       yearsLabel: "Years",
+      takeProfitLabel: "Take Profit %",
+      stopLossLabel: "Stop Loss %",
+      maxHoldingYearsLabel: "Max Holding Years",
       samplesLabel: "Samples",
+      mode: {
+        ariaLabel: "Simulation mode",
+        holdReturn: "Fixed Hold",
+        thresholdExit: "Take Profit / Stop Loss",
+      },
       running: "Running simulation...",
       loaded: ({ indexName, sampleCount, start, end }) => (
         `${indexName}: ${formatInteger(sampleCount)} samples, ${start} to ${end}`
       ),
+      thresholdLoaded: ({ indexName, sampleCount, start, end }) => (
+        `${indexName}: ${formatInteger(sampleCount)} threshold-exit samples, ${start} to ${end}`
+      ),
       error: ({ message }) => `Unable to run simulation: ${message}`,
       returnFormula: "Return = (sell close / buy close - 1) x 100%",
+      thresholdFormula: "Exit checks close-to-close return against take-profit and stop-loss thresholds until max holding date.",
       table: {
         buy: "Buy",
         sell: "Sell",
         buyClose: "Buy Close",
         sellClose: "Sell Close",
         return: "Return",
+        holdingDays: "Holding Days",
+        exitReason: "Exit Reason",
+      },
+      exitReasons: {
+        take_profit: "Take Profit",
+        stop_loss: "Stop Loss",
+        max_holding: "Max Holding",
       },
       metrics: {
         average: "Average",
@@ -96,6 +115,10 @@ const translations = {
         worst: "Worst",
         best: "Best",
         samples: "Samples",
+        takeProfitRate: "Take Profit Rate",
+        stopLossRate: "Stop Loss Rate",
+        maxHoldingRate: "Max Holding Rate",
+        averageHoldingDays: "Avg Hold Days",
       },
       metricNotes: {
         average: "Arithmetic mean of sampled return rates.",
@@ -104,6 +127,10 @@ const translations = {
         worst: "Lowest sampled return rate.",
         best: "Highest sampled return rate.",
         samples: "Number of simulated buy/sell pairs",
+        takeProfitRate: "Share of samples sold after reaching the take-profit threshold.",
+        stopLossRate: "Share of samples sold after reaching the stop-loss threshold.",
+        maxHoldingRate: "Share of samples force-sold at the maximum holding period.",
+        averageHoldingDays: "Average calendar days between sampled buy and sell dates.",
       },
     },
   },
@@ -167,19 +194,38 @@ const translations = {
       selectParameters: "选择参数并运行策略采样",
       assetLabel: "标的",
       yearsLabel: "年数",
+      takeProfitLabel: "止盈 %",
+      stopLossLabel: "止损 %",
+      maxHoldingYearsLabel: "最大持有年数",
       samplesLabel: "样本数",
+      mode: {
+        ariaLabel: "模拟模式",
+        holdReturn: "固定持有",
+        thresholdExit: "止盈 / 止损",
+      },
       running: "正在运行模拟...",
       loaded: ({ indexName, sampleCount, start, end }) => (
         `${indexName}：${formatInteger(sampleCount)} 个样本，${start} 至 ${end}`
       ),
+      thresholdLoaded: ({ indexName, sampleCount, start, end }) => (
+        `${indexName}：${formatInteger(sampleCount)} 个止盈止损样本，${start} 至 ${end}`
+      ),
       error: ({ message }) => `无法运行模拟：${message}`,
       returnFormula: "收益率 = (卖出收盘价 / 买入收盘价 - 1) x 100%",
+      thresholdFormula: "每天用收盘价收益率检查止盈和止损阈值，直到最大持有日期。",
       table: {
         buy: "买入",
         sell: "卖出",
         buyClose: "买入收盘价",
         sellClose: "卖出收盘价",
         return: "收益率",
+        holdingDays: "持有天数",
+        exitReason: "卖出原因",
+      },
+      exitReasons: {
+        take_profit: "止盈",
+        stop_loss: "止损",
+        max_holding: "到期卖出",
       },
       metrics: {
         average: "平均",
@@ -188,6 +234,10 @@ const translations = {
         worst: "最差",
         best: "最好",
         samples: "样本数",
+        takeProfitRate: "止盈占比",
+        stopLossRate: "止损占比",
+        maxHoldingRate: "到期占比",
+        averageHoldingDays: "平均持有天数",
       },
       metricNotes: {
         average: "样本收益率的算术平均值。",
@@ -196,6 +246,10 @@ const translations = {
         worst: "样本中的最低收益率。",
         best: "样本中的最高收益率。",
         samples: "模拟买入和卖出配对的数量",
+        takeProfitRate: "达到止盈阈值后卖出的样本占比。",
+        stopLossRate: "达到止损阈值后卖出的样本占比。",
+        maxHoldingRate: "到最大持有期才强制卖出的样本占比。",
+        averageHoldingDays: "样本买入日至卖出日之间的平均自然日天数。",
       },
     },
   },
@@ -219,8 +273,12 @@ const state = {
     values: {},
   },
   simulation: {
+    mode: "hold-return",
     indexId: "",
     holdingYears: 1,
+    takeProfitPercent: 10,
+    stopLossPercent: 10,
+    maxHoldingYears: 1,
     sampleCount: 500,
   },
 };
@@ -235,13 +293,20 @@ const elements = {
   legend: document.querySelector("#legend"),
   warnings: document.querySelector("#warnings"),
   caption: document.querySelector("#chart-caption"),
+  simulationModeButtons: document.querySelectorAll("[data-simulation-mode]"),
+  holdReturnFields: document.querySelectorAll(".hold-return-field"),
+  thresholdExitFields: document.querySelectorAll(".threshold-exit-field"),
   simulationIndex: document.querySelector("#simulation-index"),
   simulationYears: document.querySelector("#simulation-years"),
+  simulationTakeProfit: document.querySelector("#simulation-take-profit"),
+  simulationStopLoss: document.querySelector("#simulation-stop-loss"),
+  simulationMaxHoldingYears: document.querySelector("#simulation-max-holding-years"),
   simulationSamples: document.querySelector("#simulation-samples"),
   runSimulation: document.querySelector("#run-simulation"),
   simulationStatus: document.querySelector("#simulation-status"),
   simulationSummary: document.querySelector("#simulation-summary"),
   simulationHistogram: document.querySelector("#simulation-histogram"),
+  simulationSampleHead: document.querySelector("#simulation-sample-head"),
   simulationSampleTable: document.querySelector("#simulation-sample-table"),
   languageSwitch: document.querySelector("#language-switch"),
   languageButtons: document.querySelectorAll("[data-language]"),
@@ -254,6 +319,12 @@ async function initialize() {
   elements.languageButtons.forEach((button) => {
     button.addEventListener("click", () => {
       setLanguage(button.dataset.language);
+    });
+  });
+  elements.simulationModeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setSimulationMode(button.dataset.simulationMode);
+      loadSimulation();
     });
   });
   elements.simulationIndex.addEventListener("change", () => {
@@ -306,6 +377,9 @@ function applyTranslations() {
   renderLanguageSwitch();
   renderStatusMessages();
   renderRanges();
+  renderSimulationMode();
+  renderSimulationFields();
+  renderSimulationSampleHeaders();
 
   if (state.assets.length > 0) {
     renderAssetCategoryFilters();
@@ -330,6 +404,36 @@ function renderLanguageSwitch() {
     button.textContent = translate(`language.options.${button.dataset.language}`);
     button.classList.toggle("active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function setSimulationMode(mode) {
+  if (!["hold-return", "threshold-exit"].includes(mode) || state.simulation.mode === mode) {
+    return;
+  }
+
+  state.simulation.mode = mode;
+  state.lastSimulation = null;
+  renderSimulationMode();
+  renderSimulationFields();
+  renderSimulationSampleHeaders();
+}
+
+function renderSimulationMode() {
+  elements.simulationModeButtons.forEach((button) => {
+    const isActive = button.dataset.simulationMode === state.simulation.mode;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function renderSimulationFields() {
+  const thresholdMode = state.simulation.mode === "threshold-exit";
+  elements.holdReturnFields.forEach((field) => {
+    field.hidden = thresholdMode;
+  });
+  elements.thresholdExitFields.forEach((field) => {
+    field.hidden = !thresholdMode;
   });
 }
 
@@ -459,14 +563,21 @@ async function loadSimulation() {
     return;
   }
 
+  if (state.simulation.mode === "threshold-exit") {
+    await loadThresholdExitSimulation();
+    return;
+  }
+
+  await loadHoldReturnSimulation();
+}
+
+async function loadHoldReturnSimulation() {
   const indexId = elements.simulationIndex.value || state.simulation.indexId || state.assets[0].id;
   const holdingYears = clampInteger(elements.simulationYears.value, 1, 30, 1);
   const sampleCount = clampInteger(elements.simulationSamples.value, 1, 5000, 500);
-  state.simulation = {
-    indexId,
-    holdingYears,
-    sampleCount,
-  };
+  state.simulation.indexId = indexId;
+  state.simulation.holdingYears = holdingYears;
+  state.simulation.sampleCount = sampleCount;
   elements.simulationYears.value = String(holdingYears);
   elements.simulationSamples.value = String(sampleCount);
   setSimulationStatus("simulation.running");
@@ -489,6 +600,57 @@ async function loadSimulation() {
     drawSimulationHistogram(payload.samples);
     renderSimulationSamples(payload.samples);
     setSimulationStatus("simulation.loaded", {
+      indexName: payload.index.name,
+      sampleCount: payload.summary.sample_count,
+      start: payload.data_range.start,
+      end: payload.data_range.end,
+    });
+  } catch (error) {
+    state.lastSimulation = null;
+    elements.simulationSummary.replaceChildren();
+    drawSimulationHistogram([]);
+    renderSimulationSamples([]);
+    setSimulationStatus("simulation.error", { message: error.message });
+  }
+}
+
+async function loadThresholdExitSimulation() {
+  const indexId = elements.simulationIndex.value || state.simulation.indexId || state.assets[0].id;
+  const takeProfitPercent = clampNumber(elements.simulationTakeProfit.value, 0.1, 500, 10);
+  const stopLossPercent = clampNumber(elements.simulationStopLoss.value, 0.1, 100, 10);
+  const maxHoldingYears = clampInteger(elements.simulationMaxHoldingYears.value, 1, 30, 1);
+  const sampleCount = clampInteger(elements.simulationSamples.value, 1, 5000, 500);
+  state.simulation.indexId = indexId;
+  state.simulation.takeProfitPercent = takeProfitPercent;
+  state.simulation.stopLossPercent = stopLossPercent;
+  state.simulation.maxHoldingYears = maxHoldingYears;
+  state.simulation.sampleCount = sampleCount;
+  elements.simulationTakeProfit.value = formatInputNumber(takeProfitPercent);
+  elements.simulationStopLoss.value = formatInputNumber(stopLossPercent);
+  elements.simulationMaxHoldingYears.value = String(maxHoldingYears);
+  elements.simulationSamples.value = String(sampleCount);
+  setSimulationStatus("simulation.running");
+
+  const query = new URLSearchParams({
+    id: indexId,
+    sample_count: String(sampleCount),
+    take_profit_percent: String(takeProfitPercent),
+    stop_loss_percent: String(stopLossPercent),
+    max_holding_years: String(maxHoldingYears),
+  });
+
+  try {
+    const response = await fetch(`/api/simulations/threshold-exit?${query.toString()}`);
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(payload.detail || `API returned ${response.status}`);
+    }
+    const payload = await response.json();
+    state.lastSimulation = payload;
+    renderSimulationSummary(payload.summary);
+    drawSimulationHistogram(payload.samples);
+    renderSimulationSamples(payload.samples);
+    setSimulationStatus("simulation.thresholdLoaded", {
       indexName: payload.index.name,
       sampleCount: payload.summary.sample_count,
       start: payload.data_range.start,
@@ -691,6 +853,7 @@ function renderWarnings(warnings) {
 
 function renderSimulationSummary(summary) {
   const returnFormula = translate("simulation.returnFormula");
+  const thresholdFormula = translate("simulation.thresholdFormula");
   const metrics = [
     [translate("simulation.metrics.average"), formatPercent(summary.average_return_percent), `${translate("simulation.metricNotes.average")} ${returnFormula}`],
     [translate("simulation.metrics.median"), formatPercent(summary.median_return_percent), `${translate("simulation.metricNotes.median")} ${returnFormula}`],
@@ -699,6 +862,15 @@ function renderSimulationSummary(summary) {
     [translate("simulation.metrics.best"), formatPercent(summary.max_return_percent), `${translate("simulation.metricNotes.best")} ${returnFormula}`],
     [translate("simulation.metrics.samples"), formatInteger(summary.sample_count), translate("simulation.metricNotes.samples")],
   ];
+
+  if (summary.take_profit_rate_percent !== undefined) {
+    metrics.push(
+      [translate("simulation.metrics.takeProfitRate"), formatPercent(summary.take_profit_rate_percent), `${translate("simulation.metricNotes.takeProfitRate")} ${thresholdFormula}`],
+      [translate("simulation.metrics.stopLossRate"), formatPercent(summary.stop_loss_rate_percent), `${translate("simulation.metricNotes.stopLossRate")} ${thresholdFormula}`],
+      [translate("simulation.metrics.maxHoldingRate"), formatPercent(summary.max_holding_rate_percent), `${translate("simulation.metricNotes.maxHoldingRate")} ${thresholdFormula}`],
+      [translate("simulation.metrics.averageHoldingDays"), formatNumber(summary.average_holding_days), translate("simulation.metricNotes.averageHoldingDays")],
+    );
+  }
 
   elements.simulationSummary.replaceChildren();
   metrics.forEach(([label, value, note]) => {
@@ -823,19 +995,57 @@ function drawSimulationHistogram(samples) {
   elements.simulationHistogram.append(svg);
 }
 
+function renderSimulationSampleHeaders() {
+  const headers = [
+    translate("simulation.table.buy"),
+    translate("simulation.table.sell"),
+    translate("simulation.table.buyClose"),
+    translate("simulation.table.sellClose"),
+    translate("simulation.table.return"),
+  ];
+
+  if (state.simulation.mode === "threshold-exit") {
+    headers.push(
+      translate("simulation.table.holdingDays"),
+      translate("simulation.table.exitReason"),
+    );
+  }
+
+  elements.simulationSampleHead.replaceChildren();
+  headers.forEach((header) => {
+    const cell = document.createElement("th");
+    cell.textContent = header;
+    elements.simulationSampleHead.append(cell);
+  });
+}
+
 function renderSimulationSamples(samples) {
+  renderSimulationSampleHeaders();
   elements.simulationSampleTable.replaceChildren();
   samples.slice(0, 12).forEach((sample) => {
     const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${escapeHtml(sample.buy_date)}</td>
-      <td>${escapeHtml(sample.sell_date)}</td>
-      <td>${escapeHtml(formatNumber(sample.buy_close))}</td>
-      <td>${escapeHtml(formatNumber(sample.sell_close))}</td>
-      <td class="${sample.return_percent >= 0 ? "gain" : "loss"}">${escapeHtml(formatPercent(sample.return_percent))}</td>
-    `;
+    const cells = [
+      `<td>${escapeHtml(sample.buy_date)}</td>`,
+      `<td>${escapeHtml(sample.sell_date)}</td>`,
+      `<td>${escapeHtml(formatNumber(sample.buy_close))}</td>`,
+      `<td>${escapeHtml(formatNumber(sample.sell_close))}</td>`,
+      `<td class="${sample.return_percent >= 0 ? "gain" : "loss"}">${escapeHtml(formatPercent(sample.return_percent))}</td>`,
+    ];
+
+    if (sample.exit_reason !== undefined) {
+      cells.push(
+        `<td>${escapeHtml(formatInteger(sample.holding_days))}</td>`,
+        `<td>${escapeHtml(exitReasonLabel(sample.exit_reason))}</td>`,
+      );
+    }
+
+    row.innerHTML = cells.join("");
     elements.simulationSampleTable.append(row);
   });
+}
+
+function exitReasonLabel(reason) {
+  return translate(`simulation.exitReasons.${reason}`, {}, reason);
 }
 
 function scaleY(value, minValue, maxValue, top, height) {
@@ -954,6 +1164,18 @@ function clampInteger(value, minValue, maxValue, fallback) {
     return fallback;
   }
   return Math.min(Math.max(parsed, minValue), maxValue);
+}
+
+function clampNumber(value, minValue, maxValue, fallback) {
+  const parsed = Number.parseFloat(value);
+  if (Number.isNaN(parsed)) {
+    return fallback;
+  }
+  return Math.min(Math.max(parsed, minValue), maxValue);
+}
+
+function formatInputNumber(value) {
+  return Number(value).toFixed(4).replace(/\.?0+$/, "");
 }
 
 function formatPercent(value) {
