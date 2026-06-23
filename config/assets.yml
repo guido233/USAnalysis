@@ -119,11 +119,11 @@ assets:
     category: fx
     region: Foreign Exchange
     symbol: GBPUSD=X
-  - id: usdcnh
-    name: USD/CNH
+  - id: usdcny
+    name: USD/CNY
     category: fx
     region: Foreign Exchange
-    symbol: CNH=X
+    symbol: CNY=X
   - id: audusd
     name: AUD/USD
     category: fx

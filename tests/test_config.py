@@ -100,3 +100,12 @@ def test_load_assets_default_path_contains_multiple_asset_categories(
 
     categories = {asset.category for asset in assets}
     assert {"index", "stock", "commodity", "fx"} <= categories
+
+
+def test_default_assets_use_historical_usd_cny_symbol() -> None:
+    assets = load_assets()
+    by_id = {asset.id: asset for asset in assets}
+
+    assert "usdcnh" not in by_id
+    assert by_id["usdcny"].name == "USD/CNY"
+    assert by_id["usdcny"].symbol == "CNY=X"
