@@ -344,10 +344,10 @@ async function initialize() {
   });
   elements.simulationAssetSearch.addEventListener("input", () => {
     state.simulation.simulationAssetQuery = elements.simulationAssetSearch.value;
-    renderSimulationAssetResults();
+    renderSimulationAssetResults(true);
   });
   elements.simulationAssetSearch.addEventListener("focus", () => {
-    renderSimulationAssetResults();
+    renderSimulationAssetResults(true);
   });
   elements.languageButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -564,7 +564,7 @@ function renderSimulationIndexOptions() {
     elements.simulationIndex.append(option);
   });
   renderSelectedSimulationAsset();
-  renderSimulationAssetResults();
+  renderSimulationAssetResults(false);
 }
 
 function renderSelectedSimulationAsset() {
@@ -580,8 +580,9 @@ function renderSelectedSimulationAsset() {
   `;
 }
 
-function renderSimulationAssetResults() {
+function renderSimulationAssetResults(showResults = false) {
   elements.simulationAssetResults.replaceChildren();
+  elements.simulationAssetResults.hidden = !showResults;
   const matches = state.assets
     .filter((asset) => matchAssetSearch(asset, state.simulation.simulationAssetQuery))
     .slice(0, 20);
@@ -621,7 +622,7 @@ function selectSimulationAsset(assetId) {
   state.simulation.simulationAssetQuery = "";
   elements.simulationAssetSearch.value = "";
   renderSelectedSimulationAsset();
-  renderSimulationAssetResults();
+  renderSimulationAssetResults(false);
 }
 
 function findAssetById(assetId) {

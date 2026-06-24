@@ -261,8 +261,7 @@ h2 {
   padding: 18px;
 }
 
-.chart-header,
-.simulation-header {
+.chart-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -270,8 +269,17 @@ h2 {
   margin-bottom: 12px;
 }
 
+.simulation-header {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 16px 18px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+
 .simulation-controls {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(180px, 260px) repeat(4, minmax(92px, 120px)) auto;
   gap: 10px;
   align-items: end;
@@ -339,6 +347,7 @@ h2 {
   display: grid;
   gap: 7px;
   min-width: 0;
+  position: relative;
 }
 
 .asset-picker input {
@@ -377,11 +386,21 @@ h2 {
 
 .asset-results {
   display: grid;
-  max-height: 230px;
+  position: absolute;
+  top: 45px;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 7px;
   background: #ffffff;
+  box-shadow: 0 12px 28px rgba(24, 33, 47, 0.14);
+}
+
+.asset-results[hidden] {
+  display: none;
 }
 
 .asset-result {
@@ -415,6 +434,11 @@ h2 {
 .empty-result {
   cursor: default;
   color: var(--muted);
+}
+
+.simulation-controls .primary {
+  min-width: 112px;
+  white-space: nowrap;
 }
 
 .legend {
@@ -686,10 +710,13 @@ h2 {
   }
 
   .topbar,
-  .chart-header,
-  .simulation-header {
+  .chart-header {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .simulation-header {
+    grid-template-columns: 1fr;
   }
 
   .topbar-actions {

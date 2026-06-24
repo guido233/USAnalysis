@@ -93,6 +93,18 @@ def test_frontend_contains_searchable_asset_controls_and_polished_chinese_copy()
     assert "asset-result" in styles
 
 
+def test_simulation_asset_search_results_do_not_expand_form_layout() -> None:
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+    styles = Path("app/static/styles.css").read_text(encoding="utf-8")
+
+    assert ".simulation-header" in styles
+    assert "grid-template-columns: minmax(220px, 1fr) auto" in styles
+    assert ".asset-results[hidden]" in styles
+    assert "position: absolute" in styles
+    assert "renderSimulationAssetResults(false)" in app_js
+    assert "renderSimulationAssetResults(true)" in app_js
+
+
 def test_frontend_places_asset_list_beside_chart_on_desktop() -> None:
     index_html = Path("app/static/index.html").read_text(encoding="utf-8")
     styles = Path("app/static/styles.css").read_text(encoding="utf-8")
