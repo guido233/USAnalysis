@@ -28,13 +28,17 @@ const translations = {
     },
     actions: {
       refresh: "Refresh",
-      run: "Run",
+      run: "Start",
     },
     sections: {
       assets: "Assets",
       range: "Range",
-      normalizedPerformance: "Normalized Performance",
-      holdReturnSimulation: "Hold Return Simulation",
+      normalizedPerformance: "Normalized Trend",
+      holdReturnSimulation: "Strategy Backtest",
+    },
+    assets: {
+      searchAriaLabel: "Search assets",
+      searchPlaceholder: "Search name, symbol, region...",
     },
     categories: {
       all: "All",
@@ -72,19 +76,23 @@ const translations = {
       unableLoadTrends: ({ message }) => `Unable to load trends: ${message}`,
     },
     simulation: {
-      selectParameters: "Select parameters and run the strategy sample",
+      selectParameters: "Select parameters and start the strategy backtest",
       assetLabel: "Asset",
-      yearsLabel: "Years",
+      assetSearchAriaLabel: "Search simulation asset",
+      assetSearchPlaceholder: "Search asset or symbol...",
+      assetResultsAriaLabel: "Asset search results",
+      noAssetResults: "No matching assets",
+      yearsLabel: "Holding Years",
       takeProfitLabel: "Take Profit %",
       stopLossLabel: "Stop Loss %",
       maxHoldingYearsLabel: "Max Holding Years",
       samplesLabel: "Samples",
       mode: {
         ariaLabel: "Simulation mode",
-        holdReturn: "Fixed Hold",
+        holdReturn: "Fixed Holding Period",
         thresholdExit: "Take Profit / Stop Loss",
       },
-      running: "Running simulation...",
+      running: "Running backtest...",
       loaded: ({ indexName, sampleCount, start, end }) => (
         `${indexName}: ${formatInteger(sampleCount)} samples, ${start} to ${end}`
       ),
@@ -146,14 +154,18 @@ const translations = {
       },
     },
     actions: {
-      refresh: "刷新",
-      run: "运行",
+      refresh: "刷新数据",
+      run: "开始模拟",
     },
     sections: {
-      assets: "资产",
-      range: "时间范围",
-      normalizedPerformance: "归一化表现",
-      holdReturnSimulation: "持有收益模拟",
+      assets: "资产列表",
+      range: "时间区间",
+      normalizedPerformance: "归一化走势",
+      holdReturnSimulation: "策略回测",
+    },
+    assets: {
+      searchAriaLabel: "搜索资产",
+      searchPlaceholder: "搜索名称、代码、地区...",
     },
     categories: {
       all: "全部",
@@ -191,28 +203,32 @@ const translations = {
       unableLoadTrends: ({ message }) => `无法加载趋势：${message}`,
     },
     simulation: {
-      selectParameters: "选择参数并运行策略采样",
-      assetLabel: "标的",
-      yearsLabel: "年数",
+      selectParameters: "选择参数并开始策略回测",
+      assetLabel: "资产",
+      assetSearchAriaLabel: "搜索回测资产",
+      assetSearchPlaceholder: "搜索资产名称或代码...",
+      assetResultsAriaLabel: "资产搜索结果",
+      noAssetResults: "没有匹配的资产",
+      yearsLabel: "持有年限",
       takeProfitLabel: "止盈 %",
       stopLossLabel: "止损 %",
-      maxHoldingYearsLabel: "最大持有年数",
+      maxHoldingYearsLabel: "最长持有年限",
       samplesLabel: "样本数",
       mode: {
         ariaLabel: "模拟模式",
-        holdReturn: "固定持有",
-        thresholdExit: "止盈 / 止损",
+        holdReturn: "持有固定期限",
+        thresholdExit: "止盈止损",
       },
-      running: "正在运行模拟...",
+      running: "正在回测...",
       loaded: ({ indexName, sampleCount, start, end }) => (
-        `${indexName}：${formatInteger(sampleCount)} 个样本，${start} 至 ${end}`
+        `${indexName}：${formatInteger(sampleCount)} 个回测样本，${start} 至 ${end}`
       ),
       thresholdLoaded: ({ indexName, sampleCount, start, end }) => (
         `${indexName}：${formatInteger(sampleCount)} 个止盈止损样本，${start} 至 ${end}`
       ),
       error: ({ message }) => `无法运行模拟：${message}`,
       returnFormula: "收益率 = (卖出收盘价 / 买入收盘价 - 1) x 100%",
-      thresholdFormula: "每天用收盘价收益率检查止盈和止损阈值，直到最大持有日期。",
+      thresholdFormula: "按每日收盘价检查止盈和止损阈值，直到最长持有日期。",
       table: {
         buy: "买入",
         sell: "卖出",
@@ -236,7 +252,7 @@ const translations = {
         samples: "样本数",
         takeProfitRate: "止盈占比",
         stopLossRate: "止损占比",
-        maxHoldingRate: "到期占比",
+        maxHoldingRate: "到期卖出占比",
         averageHoldingDays: "平均持有天数",
       },
       metricNotes: {
@@ -260,6 +276,7 @@ const state = {
   assets: [],
   selectedIds: new Set(),
   selectedCategory: "all",
+  assetSearchQuery: "",
   span: "MAX",
   lastSeries: null,
   lastWarnings: [],
@@ -275,6 +292,7 @@ const state = {
   simulation: {
     mode: "hold-return",
     indexId: "",
+    simulationAssetQuery: "",
     holdingYears: 1,
     takeProfitPercent: 10,
     stopLossPercent: 10,
@@ -293,10 +311,14 @@ const elements = {
   legend: document.querySelector("#legend"),
   warnings: document.querySelector("#warnings"),
   caption: document.querySelector("#chart-caption"),
+  assetSearch: document.querySelector("#asset-search"),
   simulationModeButtons: document.querySelectorAll("[data-simulation-mode]"),
   holdReturnFields: document.querySelectorAll(".hold-return-field"),
   thresholdExitFields: document.querySelectorAll(".threshold-exit-field"),
   simulationIndex: document.querySelector("#simulation-index"),
+  simulationAssetSearch: document.querySelector("#simulation-asset-search"),
+  simulationSelectedAsset: document.querySelector("#simulation-selected-asset"),
+  simulationAssetResults: document.querySelector("#simulation-asset-results"),
   simulationYears: document.querySelector("#simulation-years"),
   simulationTakeProfit: document.querySelector("#simulation-take-profit"),
   simulationStopLoss: document.querySelector("#simulation-stop-loss"),
@@ -316,6 +338,17 @@ async function initialize() {
   applyTranslations();
   elements.refresh.addEventListener("click", loadTrends);
   elements.runSimulation.addEventListener("click", loadSimulation);
+  elements.assetSearch.addEventListener("input", () => {
+    state.assetSearchQuery = elements.assetSearch.value;
+    renderAssets();
+  });
+  elements.simulationAssetSearch.addEventListener("input", () => {
+    state.simulation.simulationAssetQuery = elements.simulationAssetSearch.value;
+    renderSimulationAssetResults();
+  });
+  elements.simulationAssetSearch.addEventListener("focus", () => {
+    renderSimulationAssetResults();
+  });
   elements.languageButtons.forEach((button) => {
     button.addEventListener("click", () => {
       setLanguage(button.dataset.language);
@@ -372,6 +405,9 @@ function applyTranslations() {
   });
   document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
     node.setAttribute("aria-label", translate(node.dataset.i18nAriaLabel));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.setAttribute("placeholder", translate(node.dataset.i18nPlaceholder));
   });
 
   renderLanguageSwitch();
@@ -459,7 +495,16 @@ function renderAssetCategoryFilters() {
 function renderAssets() {
   elements.indices.replaceChildren();
 
-  filteredAssets().forEach((asset) => {
+  const assets = filteredAssets();
+  if (assets.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty compact-empty";
+    empty.textContent = translate("simulation.noAssetResults");
+    elements.indices.append(empty);
+    return;
+  }
+
+  assets.forEach((asset) => {
     const label = document.createElement("label");
     label.className = "index-option";
 
@@ -485,10 +530,11 @@ function renderAssets() {
 }
 
 function filteredAssets() {
-  if (state.selectedCategory === "all") {
-    return state.assets;
-  }
-  return state.assets.filter((asset) => asset.category === state.selectedCategory);
+  return state.assets.filter((asset) => {
+    const categoryMatch = state.selectedCategory === "all"
+      || asset.category === state.selectedCategory;
+    return categoryMatch && matchAssetSearch(asset, state.assetSearchQuery);
+  });
 }
 
 function renderRanges() {
@@ -517,6 +563,88 @@ function renderSimulationIndexOptions() {
     option.selected = asset.id === state.simulation.indexId;
     elements.simulationIndex.append(option);
   });
+  renderSelectedSimulationAsset();
+  renderSimulationAssetResults();
+}
+
+function renderSelectedSimulationAsset() {
+  const asset = findAssetById(state.simulation.indexId) || state.assets[0];
+  if (!asset) {
+    elements.simulationSelectedAsset.textContent = "";
+    return;
+  }
+
+  elements.simulationSelectedAsset.innerHTML = `
+    <strong>${escapeHtml(asset.name)}</strong>
+    <small>${escapeHtml(asset.symbol)} · ${escapeHtml(formatAssetMeta(asset))}</small>
+  `;
+}
+
+function renderSimulationAssetResults() {
+  elements.simulationAssetResults.replaceChildren();
+  const matches = state.assets
+    .filter((asset) => matchAssetSearch(asset, state.simulation.simulationAssetQuery))
+    .slice(0, 20);
+
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "asset-result empty-result";
+    empty.textContent = translate("simulation.noAssetResults");
+    elements.simulationAssetResults.append(empty);
+    return;
+  }
+
+  matches.forEach((asset) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = asset.id === state.simulation.indexId
+      ? "asset-result active"
+      : "asset-result";
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", String(asset.id === state.simulation.indexId));
+    button.innerHTML = `
+      <span>
+        <strong>${escapeHtml(asset.name)}</strong>
+        <small>${escapeHtml(asset.symbol)} · ${escapeHtml(formatAssetMeta(asset))}</small>
+      </span>
+    `;
+    button.addEventListener("click", () => {
+      selectSimulationAsset(asset.id);
+    });
+    elements.simulationAssetResults.append(button);
+  });
+}
+
+function selectSimulationAsset(assetId) {
+  state.simulation.indexId = assetId;
+  elements.simulationIndex.value = assetId;
+  state.simulation.simulationAssetQuery = "";
+  elements.simulationAssetSearch.value = "";
+  renderSelectedSimulationAsset();
+  renderSimulationAssetResults();
+}
+
+function findAssetById(assetId) {
+  return state.assets.find((asset) => asset.id === assetId);
+}
+
+function matchAssetSearch(asset, query) {
+  const normalizedQuery = normalizeSearchText(query);
+  if (normalizedQuery === "") {
+    return true;
+  }
+
+  return normalizeSearchText([
+    asset.name,
+    asset.symbol,
+    asset.category,
+    asset.region,
+    categoryLabel(asset.category),
+  ].join(" ")).includes(normalizedQuery);
+}
+
+function normalizeSearchText(value) {
+  return String(value || "").trim().toLowerCase();
 }
 
 async function loadTrends() {

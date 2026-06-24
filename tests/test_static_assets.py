@@ -66,9 +66,31 @@ def test_frontend_contains_english_chinese_language_switch() -> None:
     assert "const translations" in app_js
     assert "function setLanguage" in app_js
     assert "中文" in app_js
-    assert "归一化表现" in app_js
+    assert "归一化走势" in app_js
     assert "收益率 = (卖出收盘价 / 买入收盘价 - 1) x 100%" in app_js
     assert "data-i18n" in index_html
+
+
+def test_frontend_contains_searchable_asset_controls_and_polished_chinese_copy() -> None:
+    index_html = Path("app/static/index.html").read_text(encoding="utf-8")
+    app_js = Path("app/static/app.js").read_text(encoding="utf-8")
+    styles = Path("app/static/styles.css").read_text(encoding="utf-8")
+
+    assert 'id="asset-search"' in index_html
+    assert 'id="simulation-asset-search"' in index_html
+    assert 'id="simulation-asset-results"' in index_html
+    assert 'id="simulation-selected-asset"' in index_html
+    assert "assetSearchQuery" in app_js
+    assert "simulationAssetQuery" in app_js
+    assert "renderSimulationAssetResults" in app_js
+    assert "matchAssetSearch" in app_js
+    assert "策略回测" in app_js
+    assert "归一化走势" in app_js
+    assert "开始模拟" in app_js
+    assert "持有固定期限" in app_js
+    assert "最长持有年限" in app_js
+    assert "asset-picker" in styles
+    assert "asset-result" in styles
 
 
 def test_frontend_places_asset_list_beside_chart_on_desktop() -> None:
