@@ -175,6 +175,17 @@ h2 {
   margin-top: 12px;
 }
 
+.asset-search {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--text);
+  margin-top: 12px;
+  padding: 0 10px;
+}
+
 .category-button {
   min-height: 34px;
   border: 1px solid var(--line);
@@ -296,12 +307,17 @@ h2 {
   font-weight: 700;
 }
 
-.simulation-controls label {
+.simulation-controls label,
+.simulation-asset-control {
   display: grid;
   gap: 5px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
+}
+
+.control-label {
+  display: block;
 }
 
 .simulation-controls input,
@@ -317,6 +333,88 @@ h2 {
 
 .simulation-controls [hidden] {
   display: none;
+}
+
+.asset-picker {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.asset-picker input {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--text);
+  padding: 0 10px;
+}
+
+.selected-asset {
+  display: grid;
+  gap: 2px;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8fafc;
+  color: var(--text);
+  padding: 7px 9px;
+}
+
+.selected-asset strong,
+.asset-result strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selected-asset small,
+.asset-result small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.asset-results {
+  display: grid;
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #ffffff;
+}
+
+.asset-result {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  padding: 7px 9px;
+  text-align: left;
+}
+
+.asset-result:last-child {
+  border-bottom: 0;
+}
+
+.asset-result span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.asset-result:hover,
+.asset-result.active {
+  background: #e8f0ff;
+}
+
+.empty-result {
+  cursor: default;
+  color: var(--muted);
 }
 
 .legend {
@@ -573,6 +671,12 @@ h2 {
   min-height: 320px;
   place-items: center;
   color: var(--muted);
+}
+
+.compact-empty {
+  min-height: 88px;
+  border: 1px dashed var(--line);
+  border-radius: 7px;
 }
 
 @media (max-width: 820px) {

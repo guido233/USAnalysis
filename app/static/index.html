@@ -25,6 +25,7 @@
       <section class="workspace-layout" aria-label="Market analysis workspace" data-i18n-aria-label="aria.workspace">
         <aside class="asset-panel" aria-label="Asset controls" data-i18n-aria-label="aria.assetControls">
           <h2 data-i18n="sections.assets">Assets</h2>
+          <input id="asset-search" class="asset-search" type="search" autocomplete="off" aria-label="Search assets" data-i18n-aria-label="assets.searchAriaLabel" data-i18n-placeholder="assets.searchPlaceholder" placeholder="Search name, symbol, region...">
           <div id="asset-category-filter" class="category-filter" aria-label="Asset category filter" data-i18n-aria-label="aria.assetCategoryFilter"></div>
           <div id="indices" class="index-grid"></div>
         </aside>
@@ -58,10 +59,15 @@
                 <button class="simulation-mode-option" type="button" data-simulation-mode="threshold-exit" data-i18n="simulation.mode.thresholdExit">Take Profit / Stop Loss</button>
               </div>
               <div class="simulation-controls">
-                <label>
-                  <span data-i18n="simulation.assetLabel">Asset</span>
-                  <select id="simulation-index"></select>
-                </label>
+                <div class="simulation-asset-control">
+                  <span class="control-label" data-i18n="simulation.assetLabel">Asset</span>
+                  <div id="simulation-asset-picker" class="asset-picker">
+                    <input id="simulation-asset-search" type="search" autocomplete="off" aria-label="Search simulation asset" data-i18n-aria-label="simulation.assetSearchAriaLabel" data-i18n-placeholder="simulation.assetSearchPlaceholder" placeholder="Search asset or symbol...">
+                    <div id="simulation-selected-asset" class="selected-asset"></div>
+                    <div id="simulation-asset-results" class="asset-results" role="listbox" aria-label="Asset search results" data-i18n-aria-label="simulation.assetResultsAriaLabel"></div>
+                  </div>
+                  <select id="simulation-index" hidden></select>
+                </div>
                 <label class="hold-return-field">
                   <span data-i18n="simulation.yearsLabel">Years</span>
                   <input id="simulation-years" type="number" min="1" max="30" value="1">
