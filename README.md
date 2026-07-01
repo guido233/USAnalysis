@@ -49,10 +49,23 @@ docker compose up --build
 
 The service listens on `http://127.0.0.1:8000`.
 
-## Linode Deployment Outline
+## One-Click Deployment
 
-1. SSH into the Linode server.
-2. Install Docker and Docker Compose.
-3. Clone or copy this repository to the server.
-4. Run `docker compose up -d --build`.
-5. Add Caddy or Nginx later if a domain and HTTPS are needed.
+Deploy to the server with a single command:
+
+```bash
+./deploy.sh
+```
+
+The script syncs the project over SSH, ensures Docker and the Compose plugin
+are installed on the server, rebuilds the image, restarts the container, and
+runs a health check. Defaults target `root@172.105.240.12` on SSH port `2222`.
+
+Override any target setting with environment variables:
+
+```bash
+SERVER_HOST=1.2.3.4 SSH_PORT=22 REMOTE_DIR=/opt/usanalysis APP_PORT=8000 ./deploy.sh
+```
+
+Once deployed the service is reachable at `http://<SERVER_HOST>:<APP_PORT>`.
+Add Caddy or Nginx later if a domain and HTTPS are needed.
